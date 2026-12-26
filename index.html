@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelChat ✦ Local AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=block"
+    rel="stylesheet" />
+  <style id="anti-fouc">
+    html.app-loading body { opacity: 0; }
+    html.app-loading *, html.app-loading *::before, html.app-loading *::after {
+      transition: none !important;
+    }
+    body { transition: opacity 0.16s ease-out; }
+  </style>
+  <script>
+    document.documentElement.classList.add('app-loading');
+    const _reveal = () => document.documentElement.classList.remove('app-loading');
+    Promise.race([
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      new Promise((r) => setTimeout(r, 350))
+    ]).then(() => requestAnimationFrame(_reveal));
+  </script>
+  <style>
+    :root {
+      --bg: #fffdf8;
+      --bg-dot: #e7dfc8;
+      --sidebar-bg: #fff7e2;
+      --card: #ffffff;
+      --ink: #1e1e1e;
+      --muted: #6c685e;
+      --sky: #8ad8ff;
+      --mint: #93f2b6;
+      --yellow: #ffe46b;
+      --coral: #ffadad;
+      --lilac: #e2d9ff;
+      --peach: #ffd6a5;
+      --b: 3px solid #1e1e1e;
+      --sh: 4px 4px 0 #1e1e1e;
+      --sh-sm: 2px 2px 0 #1e1e1e;
+      --sh-lg: 6px 6px 0 #1e1e1e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px),
+        radial-gradient(#f4eed9 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      overflow: hidden;
+    }
+
+    /* Keyframes */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+
+      70% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.01);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes slideInLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-16px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes dropOpen {
+      0% {
+        opacity: 0;
+        transform: translateY(-6px) scaleY(0.92);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+      }
+    }
+
+    @keyframes floatPixel {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    @keyframes pulseDot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.35;
+        transform: scale(0.75);
+      }
+    }
+
+    @keyframes wiggle {
+
+      0%,
+      100% {
+        transform: rotate(0deg);
+      }
+
+      25% {
+        transform: rotate(-6deg);
+      }
+
+      75% {
+        transform: rotate(6deg);
+      }
+    }
+
+    @keyframes blinkCursor {
+
+      0%,
+      49% {
+        opacity: 1;
+      }
+
+      50%,
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes stripeMove {
+      0% {
+        background-position: 0 0;
+      }
+
+      100% {
+        background-position: 32px 0;
+      }
+    }
+
+    /* Pixel Loading Bar */
+    .load-bar-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 18px;
+      background: #fffbeb;
+      border-bottom: var(--b);
+      animation: slideInDown 0.2s ease both;
+    }
+
+    .load-bar-wrap.visible {
+      display: flex;
+    }
+
+    .load-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .load-bar-track {
+      height: 16px;
+      background: #fff;
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      overflow: hidden;
+    }
+
+    .load-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--yellow);
+      background-image: repeating-linear-gradient(-45deg,
+          var(--yellow),
+          var(--yellow) 8px,
+          var(--peach) 8px,
+          var(--peach) 16px);
+      background-size: 32px 32px;
+      animation: stripeMove 0.65s linear infinite;
+      border-right: 3px solid var(--ink);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    .load-bar-wrap.done .load-bar-fill {
+      background-image: none;
+      background-color: var(--mint);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 276px 1fr;
+      height: 100vh;
+      width: 100vw;
+      transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app.collapsed {
+      grid-template-columns: 0px 1fr;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar-bg);
+      border-right: var(--b);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+      overflow: hidden;
+      min-width: 0;
+      animation: slideInLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: padding 0.22s ease, opacity 0.18s ease, border-right-width 0.22s ease;
+    }
+
+    .app.collapsed .sidebar {
+      padding: 16px 0;
+      opacity: 0;
+      border-right-width: 0;
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--yellow);
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      transition: transform 0.15s ease;
+    }
+
+    .brand:hover .brand-icon {
+      animation: wiggle 0.45s ease;
+    }
+
+    /* Pixel Buttons */
+    .btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--card);
+      color: var(--ink);
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      padding: 9px 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+    }
+
+    .btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--ink);
+      filter: brightness(1.03);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .btn-primary {
+      background: var(--sky);
+    }
+
+    .btn-mint {
+      background: var(--mint);
+    }
+
+    .btn-coral {
+      background: var(--coral);
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+    }
+
+    .btn-lilac {
+      background: var(--lilac);
+    }
+
+    .btn-peach {
+      background: var(--peach);
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 2px 4px 2px 2px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 10px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      box-shadow: var(--sh-sm);
+      cursor: pointer;
+      font-size: 12px;
+      animation: popIn 0.2s ease both;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+
+    .chat-item:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+      background: var(--peach);
+    }
+
+    .chat-item.active {
+      background: var(--lilac);
+    }
+
+    .chat-item-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .chat-del {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+      padding: 0 4px;
+    }
+
+    .chat-del:hover {
+      color: #dc2626;
+      transform: scale(1.2);
+    }
+
+    .sidebar-foot {
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 2px dashed #d3c9ab;
+      padding-top: 10px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    /* Main */
+    .main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--card);
+      border-bottom: var(--b);
+      min-height: 64px;
+      animation: slideInDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      z-index: 20;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Custom Pixel Dropdown */
+    .dropdown {
+      position: relative;
+      min-width: 260px;
+      max-width: 360px;
+    }
+
+    .dropdown-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--card);
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+
+    .dropdown-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+      background: #fffbeb;
+    }
+
+    .dropdown-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      text-align: left;
+    }
+
+    .dropdown-arrow {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      transition: transform 0.18s ease;
+    }
+
+    .dropdown.open .dropdown-arrow {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border: var(--b);
+      box-shadow: var(--sh);
+      display: none;
+      flex-direction: column;
+      z-index: 100;
+      transform-origin: top center;
+      overflow: hidden;
+    }
+
+    .dropdown.open .dropdown-menu {
+      display: flex;
+      animation: dropOpen 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      border-bottom: 2px dashed #e5dec9;
+      transition: background 0.1s ease, padding-left 0.1s ease;
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item:hover {
+      background: var(--sky);
+      padding-left: 16px;
+    }
+
+    .dropdown-item.selected {
+      background: var(--lilac);
+      font-weight: 700;
+    }
+
+    .size-pill {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      padding: 2px 5px;
+      flex-shrink: 0;
+    }
+
+    /* Custom Pixel Checkbox */
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      background: var(--card);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+
+    .toggle-pill:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .toggle-pill input {
+      display: none;
+    }
+
+    .pixel-check {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      line-height: 1;
+      transition: background 0.12s ease;
+    }
+
+    .toggle-pill input:checked+.pixel-check {
+      background: var(--mint);
+    }
+
+    .toggle-pill input:checked+.pixel-check::after {
+      content: '✓';
+      font-weight: 700;
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      background: #eceae4;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      background: #6b7280;
+      border: 2px solid var(--ink);
+    }
+
+    .status-badge.online {
+      background: var(--mint);
+    }
+
+    .status-badge.online .status-dot {
+      background: #16a34a;
+    }
+
+    .status-badge.starting {
+      background: var(--yellow);
+    }
+
+    .status-badge.starting .status-dot {
+      background: #ea580c;
+      animation: pulseDot 0.75s infinite;
+    }
+
+    .status-badge.error {
+      background: var(--coral);
+    }
+
+    .status-badge.error .status-dot {
+      background: #dc2626;
+    }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .empty-state {
+      margin: auto;
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      background: var(--card);
+      border: var(--b);
+      box-shadow: var(--sh-lg);
+      padding: 32px 26px;
+      animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+
+    .hero-star {
+      display: inline-grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      background: var(--yellow);
+      border: var(--b);
+      box-shadow: var(--sh);
+      font-size: 26px;
+      margin-bottom: 14px;
+      animation: floatPixel 2.6s ease-in-out infinite;
+    }
+
+    .empty-state h1 {
+      font-family: 'Silkscreen', monospace;
+      font-size: 22px;
+      margin: 0 0 10px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 18px;
+      line-height: 1.6;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      max-width: 820px;
+      width: 100%;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .msg.user {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      display: grid;
+      place-items: center;
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .msg.user .avatar {
+      background: var(--sky);
+    }
+
+    .msg.assistant .avatar {
+      background: var(--yellow);
+    }
+
+    .bubble {
+      background: var(--card);
+      border: var(--b);
+      box-shadow: var(--sh);
+      padding: 12px 15px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      max-width: calc(100% - 50px);
+      overflow-x: auto;
+      word-wrap: break-word;
+    }
+
+    .msg.user .bubble {
+      background: #e3f4ff;
+    }
+
+    .bubble p {
+      margin: 0 0 8px;
+    }
+
+    .bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .bubble img.preview {
+      max-width: 240px;
+      border: var(--b);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .bubble code {
+      background: #f5f1e3;
+      padding: 1px 5px;
+      border: 1.5px solid #d5ccb0;
+      font-size: 12.5px;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 10px 0;
+      border: var(--b);
+      background: #1e1e1e;
+      color: #f8f8f2;
+      box-shadow: var(--sh-sm);
+    }
+
+    .code-wrap pre {
+      margin: 0;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .code-wrap code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      background: var(--yellow);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 9px;
+      height: 15px;
+      background: var(--ink);
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blinkCursor 0.8s steps(2) infinite;
+    }
+
+    /* Cute Pixel Toast anchored under top-right status badge */
+    .topbar-right {
+      position: relative;
+    }
+
+    @keyframes popOutBadge {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.86);
+      }
+
+      65% {
+        opacity: 1;
+        transform: translateY(3px) scale(1.03);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes shakePop {
+      0% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.9);
+      }
+
+      35% {
+        opacity: 1;
+        transform: translateY(0) scale(1) translateX(-4px);
+      }
+
+      55% {
+        transform: translateX(4px);
+      }
+
+      75% {
+        transform: translateX(-2px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .pixel-toast {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow);
+      border: var(--b);
+      box-shadow: var(--sh);
+      padding: 9px 13px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 200;
+      transform-origin: top right;
+      animation: popOutBadge 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .pixel-toast::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      right: 18px;
+      width: 12px;
+      height: 12px;
+      background: inherit;
+      border-top: 3px solid var(--ink);
+      border-left: 3px solid var(--ink);
+      transform: rotate(45deg);
+    }
+
+    .pixel-toast.visible {
+      display: flex;
+    }
+
+    .pixel-toast.coral {
+      background: var(--coral);
+      animation: shakePop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .error-banner {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #ffe5ec;
+      border: var(--b);
+      box-shadow: var(--sh);
+      padding: 10px 12px;
+      width: 340px;
+      max-width: 85vw;
+      font-size: 11px;
+      z-index: 190;
+      transform-origin: top right;
+      animation: shakePop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .error-banner::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      right: 18px;
+      width: 12px;
+      height: 12px;
+      background: #ffe5ec;
+      border-top: 3px solid var(--ink);
+      border-left: 3px solid var(--ink);
+      transform: rotate(45deg);
+    }
+
+    .error-banner.visible {
+      display: flex;
+    }
+
+    .err-face {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--coral);
+      border: 2px solid var(--ink);
+      font-family: 'Silkscreen', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .err-body {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    #errMsg {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .err-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-bottom: 1px;
+    }
+
+    .btn:disabled,
+    .composer textarea:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: var(--sh-sm) !important;
+    }
+
+    /* Cute Pixel Toast */
+    .pixel-toast {
+      display: none;
+    }
+
+    .pixel-toast.visible {
+      display: flex;
+    }
+
+    .pixel-toast.coral {
+      background: var(--coral);
+    }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 14px 24px 18px;
+      border-top: var(--b);
+      background: var(--sidebar-bg);
+    }
+
+    .composer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .attached-preview {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .attached-preview img {
+      height: 44px;
+      border: 2px solid var(--ink);
+    }
+
+    .composer {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .composer textarea {
+      flex: 1;
+      resize: none;
+      min-height: 46px;
+      max-height: 160px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13.5px;
+      padding: 11px 13px;
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      background: var(--card);
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow 0.1s ease, transform 0.1s ease;
+    }
+
+    .composer textarea:focus {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    /* Pretty scrollbars */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--sidebar-bg);
+      border-left: 2px solid var(--ink);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--peach);
+    }
+    @keyframes suckBackRight {
+      0% { opacity: 1; max-width: 460px; padding-left: 10px; padding-right: 10px; }
+      100% { opacity: 0; max-width: 0; padding-left: 0; padding-right: 0; }
+    }
+    .topbar-right #errorBanner.closing {
+      animation: suckBackRight 0.28s cubic-bezier(0.55, 0, 1, 0.45) forwards !important;
+      pointer-events: none;
+    }
+    .specs-card {
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      background: var(--card);
+      overflow: hidden;
+    }
+    .specs-toggle {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--peach);
+      border: none;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .specs-toggle:hover { filter: brightness(1.04); }
+    .specs-arrow { font-size: 9px; transition: transform 0.18s ease; }
+    .specs-card.open .specs-arrow { transform: rotate(180deg); }
+    .specs-body {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px;
+      border-top: 2px solid var(--ink);
+      font-size: 10px;
+      line-height: 1.3;
+    }
+    .specs-card.open .specs-body { display: flex; }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .spec-row span {
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .spec-row b {
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
+  <style id="navbar-pour-override">
+    @keyframes pourOutLeft {
+      0% {
+        opacity: 0;
+        max-width: 0;
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      100% {
+        opacity: 1;
+        max-width: 460px;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+    }
+
+    .topbar-right {
+      position: relative;
+      display: inline-flex;
+      align-items: stretch;
+      justify-content: flex-end;
+      gap: 0;
+      flex-wrap: nowrap;
+      height: 38px;
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      background: #eceae4;
+      overflow: hidden;
+    }
+
+    .topbar-right:has(#statusBadge.online) {
+      background: var(--mint);
+    }
+
+    .topbar-right:has(#statusBadge.starting) {
+      background: var(--yellow);
+    }
+
+    .topbar-right:has(#statusBadge.error) {
+      background: var(--coral);
+    }
+
+    .topbar-right:has(#pixelToast.visible) {
+      background: var(--yellow);
+    }
+
+    .topbar-right:has(#pixelToast.coral.visible) {
+      background: var(--coral);
+    }
+
+    .topbar-right #statusBadge {
+      order: 3;
+      border: none !important;
+      box-shadow: none !important;
+      height: 100% !important;
+      padding: 0 12px !important;
+      background: transparent !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+
+    .topbar-right #errorBanner {
+      order: 2;
+      position: static !important;
+      border: none !important;
+      border-right: 2px dashed rgba(30, 30, 30, 0.3) !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      height: 100% !important;
+      padding: 0 10px !important;
+      width: auto !important;
+      max-width: 460px !important;
+      margin: 0 !important;
+      gap: 8px !important;
+      overflow: hidden !important;
+      animation: pourOutLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+
+    .topbar-right #errorBanner::before {
+      display: none !important;
+    }
+
+    .topbar-right #errorBanner .err-face {
+      display: none !important;
+    }
+
+    .topbar-right #errorBanner .err-title {
+      display: none !important;
+    }
+
+    .topbar-right #errorBanner #errMsg {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      max-width: 300px !important;
+      font-family: 'Silkscreen', monospace !important;
+      font-size: 9.5px !important;
+      font-weight: 700 !important;
+    }
+
+    .topbar-right #pixelToast {
+      order: 1;
+      position: static !important;
+      border: none !important;
+      border-right: 2px dashed rgba(30, 30, 30, 0.3) !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      height: 100% !important;
+      padding: 0 10px !important;
+      font-size: 9.5px !important;
+      margin: 0 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      animation: pourOutLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+
+    .topbar-right #pixelToast::before {
+      display: none !important;
+    }
+
+    .topbar-right #pixelToast.visible {
+      display: inline-flex !important;
+    }
+    @keyframes suckBackRight {
+      0% { opacity: 1; max-width: 460px; padding-left: 10px; padding-right: 10px; }
+      100% { opacity: 0; max-width: 0; padding-left: 0; padding-right: 0; }
+    }
+    .topbar-right #errorBanner.closing {
+      animation: suckBackRight 0.28s cubic-bezier(0.55, 0, 1, 0.45) forwards !important;
+      pointer-events: none;
+    }
+    .specs-card {
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      background: var(--card);
+      overflow: hidden;
+    }
+    .specs-toggle {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--peach);
+      border: none;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .specs-toggle:hover { filter: brightness(1.04); }
+    .specs-arrow { font-size: 9px; transition: transform 0.18s ease; }
+    .specs-card.open .specs-arrow { transform: rotate(180deg); }
+    .specs-body {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px;
+      border-top: 2px solid var(--ink);
+      font-size: 10px;
+      line-height: 1.3;
+    }
+    .specs-card.open .specs-body { display: flex; }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .spec-row span {
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .spec-row b {
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
+  <style id="unique-button-fx">
+    @keyframes btnNervous {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2px, -1px) rotate(-2.5deg); }
+      75% { transform: translate(2px, -1px) rotate(2.5deg); }
+    }
+    @keyframes btnPowerPulse {
+      0%, 100% { transform: translate(-2px, -2px) scale(1); }
+      50% { transform: translate(-2px, -2px) scale(1.05); }
+    }
+    @keyframes btnFloatUp {
+      0%, 100% { transform: translateY(-2px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* + New Chat: bouncy lift + squishy click */
+    #newChatBtn:hover { animation: btnFloatUp 0.6s ease-in-out infinite; box-shadow: 5px 5px 0 var(--ink); }
+    #newChatBtn:active { transform: translate(2px, 3px) scale(0.95); box-shadow: 0 0 0 var(--ink); }
+
+    /* Load: power pulse + crisp slam */
+    #loadBtn:hover { animation: btnPowerPulse 0.55s ease-in-out infinite; filter: brightness(1.08); }
+    #loadBtn:active { transform: translate(3px, 3px) scale(0.92); background: #4ade80; box-shadow: 0 0 0 var(--ink); }
+
+    /* Stop: nervous wiggle + heavy stomp */
+    #stopBtn:hover { animation: btnNervous 0.28s linear infinite; }
+    #stopBtn:active { transform: translate(2px, 4px) scale(0.9); background: #f87171; box-shadow: 0 0 0 var(--ink); }
+
+    /* Send: launch nudge + rocket snap */
+    #sendBtn:not(:disabled):hover { transform: translate(3px, -3px) rotate(-2deg); box-shadow: -3px 5px 0 var(--ink); }
+    #sendBtn:not(:disabled):active { transform: translate(6px, 0) scale(0.93); box-shadow: 0 0 0 var(--ink); }
+
+    /* IMG: camera tilt + shutter squash */
+    #attachBtn:hover { transform: translate(-2px, -2px) rotate(6deg); box-shadow: 4px 4px 0 var(--ink); }
+    #attachBtn:active { transform: scale(1.12, 0.78); box-shadow: 1px 1px 0 var(--ink); }
+
+    /* Collapse / Expand arrows: directional slide */
+    #collapseBtn:hover { transform: translateX(-4px); box-shadow: 5px 2px 0 var(--ink); }
+    #collapseBtn:active { transform: translateX(-6px) scale(0.9); }
+    #expandBtn:hover { transform: translateX(4px); box-shadow: -3px 2px 0 var(--ink); }
+    #expandBtn:active { transform: translateX(6px) scale(0.9); }
+
+    /* Specs toggle: gentle lift + flat press */
+    #specsToggle:hover { background: #ffc880; letter-spacing: 0.8px; }
+    #specsToggle:active { transform: translateY(2px); }
+
+    /* Quick-prompt chips: alternating playful tilt */
+    .chips .btn:nth-child(odd):hover { transform: translate(-2px, -4px) rotate(-2.5deg); box-shadow: 5px 6px 0 var(--ink); }
+    .chips .btn:nth-child(even):hover { transform: translate(2px, -4px) rotate(2.5deg); box-shadow: -3px 6px 0 var(--ink); }
+    .chips .btn:active { transform: translate(0, 2px) scale(0.94); box-shadow: 0 0 0 var(--ink); }
+
+    /* Dropdown button: subtle right-down shift */
+    #dropdownBtn:hover { transform: translate(-1px, -3px); box-shadow: 4px 5px 0 var(--ink); }
+    #dropdownBtn:active { transform: translate(1px, 1px) scale(0.98); box-shadow: 1px 1px 0 var(--ink); }
+
+    /* Error OK: pop scale + retract tap */
+    #errCloseBtn:hover { transform: scale(1.12) rotate(-3deg); }
+    #errCloseBtn:active { transform: scale(0.84) translateX(4px); }
+
+    /* Chat delete X: spin 90deg */
+    .chat-del { transition: transform 0.18s ease, color 0.12s ease; }
+    .chat-del:hover { transform: rotate(90deg) scale(1.25); color: #dc2626; }
+    .chat-del:active { transform: rotate(180deg) scale(0.75); }
+    /* Align sidebar footer divider seamlessly with composer top border */
+    .sidebar { padding-bottom: 0 !important; gap: 12px !important; }
+    .sidebar-foot {
+      border-top: var(--b) !important;
+      margin: 0 -16px !important;
+      padding: 0 16px !important;
+      height: 78px !important;
+      flex-shrink: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+    }
+    .composer-wrap {
+      height: 78px !important;
+      padding: 0 24px !important;
+      flex-shrink: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+    }
+    .composer-inner {
+      width: 100% !important;
+      max-width: 820px !important;
+      margin: 0 auto !important;
+    }
+    .specs-card {
+      position: relative !important;
+      overflow: visible !important;
+    }
+    .specs-card.open .specs-body {
+      position: absolute !important;
+      bottom: calc(100% + 8px) !important;
+      left: 0 !important;
+      right: 0 !important;
+      background: var(--card) !important;
+      border: var(--b) !important;
+      box-shadow: var(--sh) !important;
+      padding: 12px 12px !important;
+      gap: 9px !important;
+      z-index: 60 !important;
+      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+    .spec-row {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 1px !important;
+      border-bottom: 1.5px dashed #e5dec9 !important;
+      padding-bottom: 6px !important;
+    }
+    .spec-row:last-child { border-bottom: none !important; padding-bottom: 0 !important; }
+    .spec-row b {
+      text-align: left !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      font-size: 11px !important;
+    }
+    @keyframes popDownOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(10px) scale(0.96); }
+    }
+    .specs-card.closing .specs-body {
+      animation: popDownOut 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards !important;
+      pointer-events: none !important;
+    }
+    @keyframes indeterminateSlide {
+      0% { left: -35%; }
+      100% { left: 100%; }
+    }
+    .load-bar-track {
+      position: relative;
+    }
+    .load-bar-fill.indeterminate {
+      position: absolute !important;
+      top: 0;
+      bottom: 0;
+      width: 35% !important;
+      border-left: 3px solid var(--ink);
+      border-right: 3px solid var(--ink);
+      animation: stripeMove 0.65s linear infinite, indeterminateSlide 1.35s ease-in-out infinite !important;
+      transition: none !important;
+    }
+    /* Push chats toward the edges & stop re-animating during streaming */
+    .messages {
+      align-items: stretch !important;
+      padding: 20px 22px !important;
+    }
+    .msg {
+      max-width: min(82%, 920px) !important;
+      width: auto !important;
+    }
+    .msg.user { align-self: flex-end !important; }
+    .msg.assistant { align-self: flex-start !important; }
+    .msg.streaming { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .bubble {
+      max-width: calc(100% - 50px) !important;
+      transition: none !important;
+    }
+
+    /* Hardware & Docker Scanner Modal */
+    .hw-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 30, 30, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .hw-backdrop.open {
+      display: flex;
+      animation: popIn 0.16s ease both;
+    }
+    .hw-modal {
+      width: min(920px, 100%);
+      max-height: 88vh;
+      background: var(--bg);
+      border: var(--b);
+      box-shadow: var(--sh-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .hw-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--yellow);
+      border-bottom: var(--b);
+      font-family: 'Silkscreen', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .hw-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hw-meta {
+      font-size: 10px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 400;
+      color: var(--ink);
+    }
+    .hw-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .hw-card {
+      background: var(--card);
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hw-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .hw-card-sub {
+      font-size: 10px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hw-bar-track {
+      height: 14px;
+      background: #f5efe0;
+      border: 2px solid var(--ink);
+      overflow: hidden;
+    }
+    .hw-bar-fill {
+      height: 100%;
+      background: var(--mint);
+      border-right: 2px solid var(--ink);
+      transition: width 0.25s ease;
+    }
+    .hw-bar-fill.warn { background: var(--yellow); }
+    .hw-bar-fill.high { background: var(--coral); }
+    .hw-stat-line {
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+    .hw-section {
+      background: var(--card);
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      overflow: hidden;
+    }
+    .hw-section-title {
+      padding: 8px 12px;
+      background: var(--lilac);
+      border-bottom: 2px solid var(--ink);
+      font-family: 'Silkscreen', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hw-table-wrap {
+      overflow-x: auto;
+    }
+    .hw-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+    .hw-table th, .hw-table td {
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1.5px dashed #e5dec9;
+      white-space: nowrap;
+    }
+    .hw-table th {
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      background: #fffdf8;
+      border-bottom: 2px solid var(--ink);
+    }
+    .hw-pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border: 2px solid var(--ink);
+      font-family: 'Silkscreen', monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      background: #eceae4;
+    }
+    .hw-pill.running { background: var(--mint); }
+    .hw-pill.exited { background: var(--coral); }
+    .hw-empty {
+      padding: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .fmt-pill {
+      font-family: 'Silkscreen', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border: 1.5px solid var(--ink);
+      background: var(--sky);
+      margin-left: 6px;
+    }
+    .fmt-pill.hf {
+      background: var(--peach);
+    }
+    #hwBtn:hover { transform: translate(-2px, -2px) rotate(-2deg); box-shadow: 4px 4px 0 var(--ink); }
+  </style>
+</head>
+
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="brand-icon">★</div>
+          <span>PixelChat</span>
+        </div>
+        <button class="btn btn-icon btn-peach" id="collapseBtn" title="Collapse sidebar">«</button>
+      </div>
+      <button class="btn btn-primary" id="newChatBtn">+ New Chat</button>
+      <div class="chat-list" id="chatList"></div>
+      <div class="sidebar-foot">
+        <div class="specs-card" id="specsCard">
+          <button type="button" class="specs-toggle" id="specsToggle">
+            <span>⚙ SPECS</span>
+            <span class="specs-arrow" id="specsArrow">▲</span>
+          </button>
+          <div class="specs-body" id="specsBody">
+            <div class="spec-row"><span>GPU</span><b id="specGpu">...</b></div>
+            <div class="spec-row"><span>VRAM</span><b id="specVram">...</b></div>
+            <div class="spec-row"><span>RAM</span><b id="specRam">...</b></div>
+            <div class="spec-row"><span>CPU</span><b id="specCpu">...</b></div>
+            <div class="spec-row"><span>DISK</span><b id="specDisk">...</b></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-icon btn-peach" id="expandBtn" title="Toggle sidebar" style="display:none;">»</button>
+          <div class="dropdown" id="modelDropdown">
+            <button type="button" class="dropdown-btn" id="dropdownBtn">
+              <span class="dropdown-label" id="dropdownLabel">Loading models...</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu" id="dropdownMenu"></div>
+          </div>
+          <label class="toggle-pill" title="Load mmproj vision projector (uses extra VRAM)">
+            <input type="checkbox" id="visionToggle" />
+            <span class="pixel-check"></span>
+            <span>Vision</span>
+          </label>
+          <button class="btn btn-mint" id="loadBtn">Load</button>
+          <button class="btn btn-coral" id="stopBtn" title="Unload model to free VRAM">Stop</button>
+          <button class="btn btn-yellow" id="hwBtn" title="Scan Hardware & Docker (manual refresh)">⚙ HW</button>
+        </div>
+        <div class="topbar-right">
+          <div class="status-badge" id="statusBadge">
+            <span class="status-dot"></span>
+            <span id="statusText">OFFLINE</span>
+          </div>
+          <div class="error-banner" id="errorBanner">
+            <div class="err-face">x_x</div>
+            <div class="err-body">
+              <div class="err-title" id="errTitle">OOPSIE!</div>
+              <div id="errMsg"></div>
+            </div><button class="btn btn-coral" id="errCloseBtn" style="padding:3px 8px;font-size:10px;">OK</button>
+          </div>
+          <div class="pixel-toast" id="pixelToast"></div>
+        </div>
+      </header>
+
+      <div class="load-bar-wrap" id="loadBarWrap">
+        <div class="load-bar-meta">
+          <span id="loadBarLabel">STARTING MODEL...</span>
+          <span id="loadBarEta">0s elapsed</span>
+        </div>
+        <div class="load-bar-track">
+          <div class="load-bar-fill" id="loadBarFill"></div>
+        </div>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <div class="attached-preview" id="attachedPreview">
+            <img id="attachedImg" alt="attachment" />
+            <span id="attachedName"></span>
+            <button class="btn btn-coral" id="clearImgBtn" style="padding:3px 7px;font-size:10px;">x</button>
+          </div>
+          <div class="composer">
+            <input type="file" id="imageInput" accept="image/*" hidden />
+            <button class="btn btn-yellow" id="attachBtn" title="Attach image (enable Vision)">IMG</button>
+            <textarea id="promptInput" rows="1"
+              placeholder="Ask your local model anything... (Enter to send)"></textarea>
+            <button class="btn btn-primary" id="sendBtn">Send ↵</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Hardware & Docker Scanner Modal (manual refresh only) -->
+  <div class="hw-backdrop" id="hwBackdrop">
+    <div class="hw-modal" role="dialog" aria-label="Hardware and Docker Scanner">
+      <div class="hw-head">
+        <span>⚙ HARDWARE & DOCKER SCANNER</span>
+        <div class="hw-head-actions">
+          <span class="hw-meta" id="hwStamp">Not scanned yet</span>
+          <button type="button" class="btn btn-mint" id="hwRefreshBtn" style="padding:5px 10px;font-size:10px;">↻ REFRESH</button>
+          <button type="button" class="btn btn-coral" id="hwCloseBtn" style="padding:5px 10px;font-size:10px;">X</button>
+        </div>
+      </div>
+      <div class="hw-body" id="hwBody">
+        <div class="hw-empty">Click <b>↻ REFRESH</b> to scan CPU, RAM, GPU, VRAM, Docker containers, and images.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pixelchat_history_v1';
+    let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let currentChatId = chats[0]?.id || null;
+    let models = [];
+    let selectedModelId = '';
+    let pendingImage = null;
+    let isStreaming = false;
+
+    const $ = (id) => document.getElementById(id);
+    const appEl = $('app');
+    const collapseBtn = $('collapseBtn');
+    const expandBtn = $('expandBtn');
+    const modelDropdown = $('modelDropdown');
+    const dropdownBtn = $('dropdownBtn');
+    const dropdownLabel = $('dropdownLabel');
+    const dropdownMenu = $('dropdownMenu');
+    const visionToggle = $('visionToggle');
+    const statusBadge = $('statusBadge');
+    const statusText = $('statusText');
+    const loadBarWrap = $('loadBarWrap');
+    const loadBarLabel = $('loadBarLabel');
+    const loadBarEta = $('loadBarEta');
+    const loadBarFill = $('loadBarFill');
+    let loadStartTs = null;
+    let loadTimer = null;
+    let lastStatus = 'offline';
+    const errorBanner = $('errorBanner');
+    const errTitle = $('errTitle');
+    const errMsg = $('errMsg');
+    const errCloseBtn = $('errCloseBtn');
+    const pixelToast = $('pixelToast');
+    const sendBtn = $('sendBtn');
+    let toastTimer = null;
+    errCloseBtn.onclick = () => {
+      errorBanner.classList.add('closing');
+      setTimeout(() => {
+        errorBanner.classList.remove('visible', 'closing');
+      }, 270);
+    };
+
+    function showToast(msg, type = 'yellow') {
+      pixelToast.textContent = msg;
+      pixelToast.className = 'pixel-toast visible ' + (type === 'coral' ? 'coral' : '');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => pixelToast.classList.remove('visible'), 2600);
+    }
+
+    function showError(title, msg) {
+      errTitle.textContent = title;
+      errMsg.textContent = msg;
+      errorBanner.classList.add('visible');
+    }
+
+    function syncComposerState() {
+      const ready = lastStatus === 'online';
+      sendBtn.disabled = !ready || isStreaming;
+      promptInput.placeholder = ready
+        ? 'Ask your local model anything... (Enter to send)'
+        : (lastStatus === 'starting'
+          ? 'Model is loading... hang tight! ★'
+          : 'Load a model first to start chatting! ★');
+    }
+    const messagesEl = $('messages');
+    const chatListEl = $('chatList');
+    const promptInput = $('promptInput');
+
+    // Sidebar toggle
+    function setCollapsed(collapsed) {
+      appEl.classList.toggle('collapsed', collapsed);
+      expandBtn.style.display = collapsed ? 'inline-flex' : 'none';
+      localStorage.setItem('pixelchat_sidebar_collapsed', collapsed ? '1' : '0');
+    }
+    collapseBtn.onclick = () => setCollapsed(true);
+    expandBtn.onclick = () => setCollapsed(false);
+    if (localStorage.getItem('pixelchat_sidebar_collapsed') === '1') setCollapsed(true);
+
+    // Custom Dropdown
+    dropdownBtn.onclick = (e) => {
+      e.stopPropagation();
+      modelDropdown.classList.toggle('open');
+    };
+    document.addEventListener('click', () => modelDropdown.classList.remove('open'));
+
+    function renderDropdown() {
+      dropdownMenu.innerHTML = '';
+      if (models.length === 0) {
+        dropdownLabel.textContent = 'No models in PixelChat/model';
+        const empty = document.createElement('div');
+        empty.className = 'dropdown-item';
+        empty.textContent = 'Drop .gguf or safetensors folders inside PixelChat/model';
+        dropdownMenu.appendChild(empty);
+        return;
+      }
+      if (!selectedModelId || !models.some((m) => m.id === selectedModelId)) {
+        selectedModelId = models[0].id;
+      }
+      const active = models.find((m) => m.id === selectedModelId);
+      dropdownLabel.textContent = active ? active.name : 'Select model';
+
+      for (const m of models) {
+        const item = document.createElement('div');
+        item.className = 'dropdown-item' + (m.id === selectedModelId ? ' selected' : '');
+        const left = document.createElement('span');
+        left.textContent = m.name;
+        const fmt = document.createElement('span');
+        const isHf = m.format === 'safetensors';
+        fmt.className = 'fmt-pill' + (isHf ? ' hf' : '');
+        fmt.textContent = isHf ? 'HF' : 'GGUF';
+        left.appendChild(fmt);
+        const pill = document.createElement('span');
+        pill.className = 'size-pill';
+        pill.textContent = `${m.size_gb}G`;
+        item.append(left, pill);
+        item.onclick = (e) => {
+          e.stopPropagation();
+          selectedModelId = m.id;
+          modelDropdown.classList.remove('open');
+          renderDropdown();
+        };
+        dropdownMenu.appendChild(item);
+      }
+    }
+
+    function saveChats() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+    }
+
+    function createChat() {
+      const chat = { id: 'c_' + Date.now(), title: 'New Chat', messages: [] };
+      chats.unshift(chat);
+      currentChatId = chat.id;
+      saveChats();
+      const specsCard = $('specsCard');
+    const specsToggle = $('specsToggle');
+    let specsLoaded = false;
+    async function loadSpecs() {
+      try {
+        const res = await fetch('/api/specs');
+        const s = await res.json();
+        $('specGpu').textContent = s.gpu || '-';
+        $('specVram').textContent = s.vram || '-';
+        $('specRam').textContent = s.ram || '-';
+        $('specCpu').textContent = s.cpu || '-';
+        $('specDisk').textContent = s.disk || '-';
+        specsLoaded = true;
+      } catch (_) {}
+    }
+    specsToggle.onclick = () => {
+      const isOpen = specsCard.classList.contains('open');
+      if (isOpen) {
+        specsCard.classList.add('closing');
+        setTimeout(() => specsCard.classList.remove('open', 'closing'), 175);
+      } else {
+        specsCard.classList.remove('closing');
+        specsCard.classList.add('open');
+        if (!specsLoaded) loadSpecs();
+      }
+    };
+
+    syncComposerState();
+      renderChatList();
+      renderMessages();
+    }
+
+    function getCurrentChat() {
+      return chats.find((c) => c.id === currentChatId) || null;
+    }
+
+    function renderChatList() {
+      chatListEl.innerHTML = '';
+      for (const chat of chats) {
+        const div = document.createElement('div');
+        div.className = 'chat-item' + (chat.id === currentChatId ? ' active' : '');
+        const title = document.createElement('span');
+        title.className = 'chat-item-title';
+        title.textContent = chat.title || 'New Chat';
+        const del = document.createElement('button');
+        del.className = 'chat-del';
+        del.textContent = '×';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          chats = chats.filter((c) => c.id !== chat.id);
+          if (currentChatId === chat.id) currentChatId = chats[0]?.id || null;
+          saveChats();
+          const specsCard = $('specsCard');
+    const specsToggle = $('specsToggle');
+    let specsLoaded = false;
+    async function loadSpecs() {
+      try {
+        const res = await fetch('/api/specs');
+        const s = await res.json();
+        $('specGpu').textContent = s.gpu || '-';
+        $('specVram').textContent = s.vram || '-';
+        $('specRam').textContent = s.ram || '-';
+        $('specCpu').textContent = s.cpu || '-';
+        $('specDisk').textContent = s.disk || '-';
+        specsLoaded = true;
+      } catch (_) {}
+    }
+    specsToggle.onclick = () => {
+      const isOpen = specsCard.classList.contains('open');
+      if (isOpen) {
+        specsCard.classList.add('closing');
+        setTimeout(() => specsCard.classList.remove('open', 'closing'), 175);
+      } else {
+        specsCard.classList.remove('closing');
+        specsCard.classList.add('open');
+        if (!specsLoaded) loadSpecs();
+      }
+    };
+
+    syncComposerState();
+          renderChatList();
+          renderMessages();
+        };
+        div.append(title, del);
+        div.onclick = () => {
+          currentChatId = chat.id;
+          const specsCard = $('specsCard');
+    const specsToggle = $('specsToggle');
+    let specsLoaded = false;
+    async function loadSpecs() {
+      try {
+        const res = await fetch('/api/specs');
+        const s = await res.json();
+        $('specGpu').textContent = s.gpu || '-';
+        $('specVram').textContent = s.vram || '-';
+        $('specRam').textContent = s.ram || '-';
+        $('specCpu').textContent = s.cpu || '-';
+        $('specDisk').textContent = s.disk || '-';
+        specsLoaded = true;
+      } catch (_) {}
+    }
+    specsToggle.onclick = () => {
+      const isOpen = specsCard.classList.contains('open');
+      if (isOpen) {
+        specsCard.classList.add('closing');
+        setTimeout(() => specsCard.classList.remove('open', 'closing'), 175);
+      } else {
+        specsCard.classList.remove('closing');
+        specsCard.classList.add('open');
+        if (!specsLoaded) loadSpecs();
+      }
+    };
+
+    syncComposerState();
+          renderChatList();
+          renderMessages();
+        };
+        chatListEl.appendChild(div);
+      }
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderMarkdown(text, streaming = false) {
+      const parts = text.split(/(```[\s\S]*?```)/g);
+      const html = parts.map((part) => {
+        if (part.startsWith('```') && part.endsWith('```')) {
+          const inner = part.slice(3, -3).replace(/^[a-zA-Z0-9_-]*\n/, '');
+          return `<div class="code-wrap"><button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1200)">Copy</button><pre><code>${escapeHtml(inner)}</code></pre></div>`;
+        }
+        let h = escapeHtml(part);
+        h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
+        h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        h = h.replace(/\n/g, '<br/>');
+        return `<p>${h}</p>`;
+      }).join('');
+      return streaming ? html + '<span class="typing-cursor"></span>' : html;
+    }
+
+    function renderMessages() {
+      const chat = getCurrentChat();
+      messagesEl.innerHTML = '';
+      if (!chat || chat.messages.length === 0) {
+        messagesEl.innerHTML = `
+          <div class="empty-state">
+            <div class="hero-star">★</div>
+            <h1>Hello, Player 1!</h1>
+            <p>Pick a model from the top bar, hit <strong>Load</strong>, and start chatting completely offline on your laptop.</p>
+            <div class="chips">
+              <button class="btn btn-yellow" onclick="quickPrompt('Write a clean Python script that organizes files by extension.')">Python script</button>
+              <button class="btn btn-mint" onclick="quickPrompt('Explain how attention works in transformers in simple terms.')">Explain AI</button>
+              <button class="btn btn-lilac" onclick="quickPrompt('Give me 3 fun project ideas using local LLMs.')">Project ideas</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      chat.messages.forEach((m, idx) => {
+        const row = document.createElement('div');
+        row.className = 'msg ' + m.role;
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.textContent = m.role === 'user' ? 'U' : 'AI';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        if (m.image) {
+          const img = document.createElement('img');
+          img.src = m.image;
+          img.className = 'preview';
+          bubble.appendChild(img);
+        }
+        const content = document.createElement('div');
+        const isLastStreaming = isStreaming && idx === chat.messages.length - 1 && m.role === 'assistant';
+        content.innerHTML = renderMarkdown(m.text || '', isLastStreaming);
+        bubble.appendChild(content);
+        row.append(avatar, bubble);
+        messagesEl.appendChild(row);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    window.quickPrompt = (text) => {
+      promptInput.value = text;
+      sendMessage();
+    };
+
+    async function refreshModels() {
+      try {
+        const res = await fetch('/api/models');
+        const data = await res.json();
+        models = data.models || [];
+        if (data.active_model_id) selectedModelId = data.active_model_id;
+        renderDropdown();
+        updateStatus(data.status, data.error, data.runtime, data.stage);
+      } catch (e) {
+        updateStatus('error', String(e), null);
+      }
+    }
+
+    function startLoadBar() {
+      if (!loadStartTs) loadStartTs = Date.now();
+      loadBarWrap.classList.remove('done');
+      loadBarWrap.classList.add('visible');
+      loadBarFill.classList.add('indeterminate');
+      if (loadTimer) return;
+      loadTimer = setInterval(() => {
+        if (!loadStartTs) return;
+        const elapsed = Math.floor((Date.now() - loadStartTs) / 1000);
+        loadBarEta.textContent = `${elapsed}s elapsed`;
+      }, 300);
+    }
+
+    function finishLoadBar(online) {
+      if (loadTimer) { clearInterval(loadTimer); loadTimer = null; }
+      loadStartTs = null;
+      if (online && loadBarWrap.classList.contains('visible')) {
+        loadBarFill.classList.remove('indeterminate');
+        loadBarWrap.classList.add('done');
+        loadBarFill.style.width = '100%';
+        loadBarLabel.textContent = 'READY TO CHAT!';
+        loadBarEta.textContent = '100%';
+        setTimeout(() => {
+          loadBarWrap.classList.remove('visible', 'done');
+          loadBarFill.style.width = '0%';
+        }, 1200);
+      } else {
+        loadBarWrap.classList.remove('visible', 'done');
+        loadBarFill.style.width = '0%';
+      }
+    }
+
+    function updateStatus(status, error, runtime, stage) {
+      const s = status || 'offline';
+      statusBadge.className = 'status-badge ' + s;
+      statusText.textContent = s.toUpperCase();
+      if (s === 'starting') {
+        if (stage) loadBarLabel.textContent = stage.toUpperCase();
+        startLoadBar();
+      } else if (lastStatus === 'starting') {
+        finishLoadBar(s === 'online');
+      }
+      lastStatus = s;
+      if (s === 'error' && error) {
+        showError('WHOOPS! MODEL ERROR', error);
+      } else if (!runtime && s === 'offline') {
+        showError('NO RUNTIME FOUND', 'Neither `llama-server` nor `docker` was found on PATH.');
+      } else if (s === 'online') {
+        errorBanner.classList.remove('visible');
+      }
+      const specsCard = $('specsCard');
+    const specsToggle = $('specsToggle');
+    let specsLoaded = false;
+    async function loadSpecs() {
+      try {
+        const res = await fetch('/api/specs');
+        const s = await res.json();
+        $('specGpu').textContent = s.gpu || '-';
+        $('specVram').textContent = s.vram || '-';
+        $('specRam').textContent = s.ram || '-';
+        $('specCpu').textContent = s.cpu || '-';
+        $('specDisk').textContent = s.disk || '-';
+        specsLoaded = true;
+      } catch (_) {}
+    }
+    specsToggle.onclick = () => {
+      const isOpen = specsCard.classList.contains('open');
+      if (isOpen) {
+        specsCard.classList.add('closing');
+        setTimeout(() => specsCard.classList.remove('open', 'closing'), 175);
+      } else {
+        specsCard.classList.remove('closing');
+        specsCard.classList.add('open');
+        if (!specsLoaded) loadSpecs();
+      }
+    };
+
+    syncComposerState();
+    }
+
+    async function pollStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        updateStatus(data.status, data.error, data.runtime, data.stage);
+      } catch (_) { }
+    }
+
+    $('loadBtn').onclick = async () => {
+      if (!selectedModelId) return;
+      updateStatus('starting', '', 'ok');
+      await fetch('/api/load', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model_id: selectedModelId, vision: visionToggle.checked, ctx_size: 8192 }),
+      });
+    };
+
+    $('stopBtn').onclick = async () => {
+      await fetch('/api/stop', { method: 'POST' });
+      updateStatus('offline', '', 'ok');
+    };
+
+    $('newChatBtn').onclick = createChat;
+
+    $('attachBtn').onclick = () => $('imageInput').click();
+    $('imageInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingImage = { dataUrl: reader.result, name: file.name };
+        $('attachedImg').src = pendingImage.dataUrl;
+        $('attachedName').textContent = file.name;
+        $('attachedPreview').style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    };
+    $('clearImgBtn').onclick = () => {
+      pendingImage = null;
+      $('imageInput').value = '';
+      $('attachedPreview').style.display = 'none';
+    };
+
+    async function sendMessage() {
+      if (isStreaming) return;
+      if (lastStatus !== 'online') {
+        showToast(
+          lastStatus === 'starting'
+            ? '⏳ STILL LOADING... WAIT A SEC!'
+            : '⚠ PICK A MODEL & HIT LOAD FIRST!',
+          'coral'
+        );
+        return;
+      }
+      const text = promptInput.value.trim();
+      if (!text && !pendingImage) return;
+
+      let chat = getCurrentChat();
+      if (!chat) { createChat(); chat = getCurrentChat(); }
+      if (chat.messages.length === 0) chat.title = (text || 'Image chat').slice(0, 32);
+
+      chat.messages.push({ role: 'user', text, image: pendingImage?.dataUrl || null });
+      const assistantMsg = { role: 'assistant', text: '' };
+      chat.messages.push(assistantMsg);
+      isStreaming = true;
+      saveChats();
+      const specsCard = $('specsCard');
+    const specsToggle = $('specsToggle');
+    let specsLoaded = false;
+    async function loadSpecs() {
+      try {
+        const res = await fetch('/api/specs');
+        const s = await res.json();
+        $('specGpu').textContent = s.gpu || '-';
+        $('specVram').textContent = s.vram || '-';
+        $('specRam').textContent = s.ram || '-';
+        $('specCpu').textContent = s.cpu || '-';
+        $('specDisk').textContent = s.disk || '-';
+        specsLoaded = true;
+      } catch (_) {}
+    }
+    specsToggle.onclick = () => {
+      const isOpen = specsCard.classList.contains('open');
+      if (isOpen) {
+        specsCard.classList.add('closing');
+        setTimeout(() => specsCard.classList.remove('open', 'closing'), 175);
+      } else {
+        specsCard.classList.remove('closing');
+        specsCard.classList.add('open');
+        if (!specsLoaded) loadSpecs();
+      }
+    };
+
+    syncComposerState();
+      renderChatList();
+      renderMessages();
+
+      promptInput.value = '';
+      promptInput.style.height = 'auto';
+      pendingImage = null;
+      $('imageInput').value = '';
+      $('attachedPreview').style.display = 'none';
+
+      const apiMessages = chat.messages.slice(0, -1).map((m) => {
+        if (m.image) {
+          return {
+            role: m.role,
+            content: [
+              { type: 'image_url', image_url: { url: m.image } },
+              { type: 'text', text: m.text || 'Describe this image.' },
+            ],
+          };
+        }
+        return { role: m.role, content: m.text };
+      });
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: apiMessages, stream: true }),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          showError(`OOPSIE! HTTP ${res.status}`, errText || 'Something went wrong while chatting.');
+          assistantMsg.text = `(x_x) Couldn't reply (${res.status}). Check the cute error card above!`;
+          isStreaming = false;
+          const specsCard = $('specsCard');
+    const specsToggle = $('specsToggle');
+    let specsLoaded = false;
+    async function loadSpecs() {
+      try {
+        const res = await fetch('/api/specs');
+        const s = await res.json();
+        $('specGpu').textContent = s.gpu || '-';
+        $('specVram').textContent = s.vram || '-';
+        $('specRam').textContent = s.ram || '-';
+        $('specCpu').textContent = s.cpu || '-';
+        $('specDisk').textContent = s.disk || '-';
+        specsLoaded = true;
+      } catch (_) {}
+    }
+    specsToggle.onclick = () => {
+      const isOpen = specsCard.classList.contains('open');
+      if (isOpen) {
+        specsCard.classList.add('closing');
+        setTimeout(() => specsCard.classList.remove('open', 'closing'), 175);
+      } else {
+        specsCard.classList.remove('closing');
+        specsCard.classList.add('open');
+        if (!specsLoaded) loadSpecs();
+      }
+    };
+
+    syncComposerState();
+          renderMessages();
+          return;
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (!payload || payload === '[DONE]') continue;
+            try {
+              const json = JSON.parse(payload);
+              const delta = json.choices?.[0]?.delta?.content || '';
+              if (delta) {
+                assistantMsg.text += delta;
+                const lastRow = messagesEl.lastElementChild;
+                const contentEl = lastRow?.querySelector('.bubble > div:last-child');
+                if (lastRow && contentEl) {
+                  lastRow.classList.add('streaming');
+                  contentEl.innerHTML = renderMarkdown(assistantMsg.text, true);
+                  messagesEl.scrollTop = messagesEl.scrollHeight;
+                } else {
+                  renderMessages();
+                }
+              }
+            } catch (_) { }
+          }
+        }
+      } catch (e) {
+        showError('CONNECTION LOST (x_x)', String(e));
+        assistantMsg.text = `(x_x) Lost connection to the model server.`;
+      } finally {
+        isStreaming = false;
+        const specsCard = $('specsCard');
+    const specsToggle = $('specsToggle');
+    let specsLoaded = false;
+    async function loadSpecs() {
+      try {
+        const res = await fetch('/api/specs');
+        const s = await res.json();
+        $('specGpu').textContent = s.gpu || '-';
+        $('specVram').textContent = s.vram || '-';
+        $('specRam').textContent = s.ram || '-';
+        $('specCpu').textContent = s.cpu || '-';
+        $('specDisk').textContent = s.disk || '-';
+        specsLoaded = true;
+      } catch (_) {}
+    }
+    specsToggle.onclick = () => {
+      const isOpen = specsCard.classList.contains('open');
+      if (isOpen) {
+        specsCard.classList.add('closing');
+        setTimeout(() => specsCard.classList.remove('open', 'closing'), 175);
+      } else {
+        specsCard.classList.remove('closing');
+        specsCard.classList.add('open');
+        if (!specsLoaded) loadSpecs();
+      }
+    };
+
+    syncComposerState();
+        saveChats();
+        renderMessages();
+      }
+    }
+
+    $('sendBtn').onclick = sendMessage;
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    promptInput.addEventListener('input', () => {
+      promptInput.style.height = 'auto';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + 'px';
+    });
+
+    const specsCard = $('specsCard');
+    const specsToggle = $('specsToggle');
+    let specsLoaded = false;
+    async function loadSpecs() {
+      try {
+        const res = await fetch('/api/specs');
+        const s = await res.json();
+        $('specGpu').textContent = s.gpu || '-';
+        $('specVram').textContent = s.vram || '-';
+        $('specRam').textContent = s.ram || '-';
+        $('specCpu').textContent = s.cpu || '-';
+        $('specDisk').textContent = s.disk || '-';
+        specsLoaded = true;
+      } catch (_) {}
+    }
+    specsToggle.onclick = () => {
+      const isOpen = specsCard.classList.contains('open');
+      if (isOpen) {
+        specsCard.classList.add('closing');
+        setTimeout(() => specsCard.classList.remove('open', 'closing'), 175);
+      } else {
+        specsCard.classList.remove('closing');
+        specsCard.classList.add('open');
+        if (!specsLoaded) loadSpecs();
+      }
+    };
+
+    // Hardware & Docker Scanner (manual refresh only)
+    const hwBtn = $('hwBtn');
+    const hwBackdrop = $('hwBackdrop');
+    const hwCloseBtn = $('hwCloseBtn');
+    const hwRefreshBtn = $('hwRefreshBtn');
+    const hwBody = $('hwBody');
+    const hwStamp = $('hwStamp');
+
+    function hwBarClass(pct) {
+      if (pct >= 85) return 'high';
+      if (pct >= 60) return 'warn';
+      return '';
+    }
+    function hwEsc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    async function scanHardware() {
+      hwRefreshBtn.disabled = true;
+      hwRefreshBtn.textContent = '...';
+      hwStamp.textContent = 'Scanning...';
+      try {
+        const res = await fetch('/api/hardware');
+        const d = await res.json();
+        hwStamp.textContent = `Scanned @ ${d.timestamp || ''}`;
+        const cpuPct = d.cpu.usage_pct ?? 0;
+        const ramPct = d.ram.usage_pct ?? 0;
+        const gpuPct = d.gpu.usage_pct ?? 0;
+        const vramPct = d.gpu.vram_pct ?? 0;
+        const diskPct = d.disk.usage_pct ?? 0;
+
+        const cRows = (d.docker.containers || []).map((c) => {
+          const stCls = (c.state || '').toLowerCase() === 'running' ? 'running' : 'exited';
+          return `<tr>
+            <td><b>${hwEsc(c.name)}</b></td>
+            <td><span class="hw-pill ${stCls}">${hwEsc(c.state)}</span></td>
+            <td>${hwEsc(c.image)}</td>
+            <td>${hwEsc(c.cpu_pct)}</td>
+            <td>${hwEsc(c.mem_usage)} (${hwEsc(c.mem_pct)})</td>
+            <td>${hwEsc(c.status)}</td>
+          </tr>`;
+        }).join('');
+
+        const iRows = (d.docker.images || []).map((im) => `<tr>
+          <td><b>${hwEsc(im.repo)}:${hwEsc(im.tag)}</b></td>
+          <td>${hwEsc(im.id)}</td>
+          <td>${hwEsc(im.size)}</td>
+          <td>${hwEsc(im.created)}</td>
+        </tr>`).join('');
+
+        const dockerErr = d.docker.error ? `<div class="hw-empty">Docker error: ${hwEsc(d.docker.error)}</div>` : '';
+
+        hwBody.innerHTML = `
+          <div class="hw-grid">
+            <div class="hw-card">
+              <div class="hw-card-title"><span>CPU</span><span>${d.cpu.usage_pct !== null ? cpuPct + '%' : 'N/A'}</span></div>
+              <div class="hw-card-sub" title="${hwEsc(d.cpu.name)}">${hwEsc(d.cpu.name)} (${d.cpu.threads}T)</div>
+              <div class="hw-bar-track"><div class="hw-bar-fill ${hwBarClass(cpuPct)}" style="width:${cpuPct}%"></div></div>
+            </div>
+            <div class="hw-card">
+              <div class="hw-card-title"><span>RAM</span><span>${ramPct}%</span></div>
+              <div class="hw-card-sub">${d.ram.used_gib} / ${d.ram.total_gib} GiB used</div>
+              <div class="hw-bar-track"><div class="hw-bar-fill ${hwBarClass(ramPct)}" style="width:${ramPct}%"></div></div>
+              <div class="hw-stat-line"><span>Free</span><span>${d.ram.free_gib} GiB</span></div>
+            </div>
+            <div class="hw-card">
+              <div class="hw-card-title"><span>GPU</span><span>${d.gpu.available && d.gpu.usage_pct !== null ? gpuPct + '%' : 'N/A'}</span></div>
+              <div class="hw-card-sub" title="${hwEsc(d.gpu.name)}">${hwEsc(d.gpu.name)}${d.gpu.temp_c !== null ? ' · ' + d.gpu.temp_c + '°C' : ''}</div>
+              <div class="hw-bar-track"><div class="hw-bar-fill ${hwBarClass(gpuPct)}" style="width:${d.gpu.available ? gpuPct : 0}%"></div></div>
+            </div>
+            <div class="hw-card">
+              <div class="hw-card-title"><span>VRAM</span><span>${d.gpu.available ? vramPct + '%' : 'N/A'}</span></div>
+              <div class="hw-card-sub">${d.gpu.available ? `${d.gpu.vram_used_gib} / ${d.gpu.vram_total_gib} GiB used` : 'No NVIDIA GPU'}</div>
+              <div class="hw-bar-track"><div class="hw-bar-fill ${hwBarClass(vramPct)}" style="width:${d.gpu.available ? vramPct : 0}%"></div></div>
+              <div class="hw-stat-line"><span>Free</span><span>${d.gpu.available ? d.gpu.vram_free_gib + ' GiB' : '-'}</span></div>
+            </div>
+            <div class="hw-card">
+              <div class="hw-card-title"><span>DISK</span><span>${diskPct}%</span></div>
+              <div class="hw-card-sub">${d.disk.used_gib} / ${d.disk.total_gib} GiB used</div>
+              <div class="hw-bar-track"><div class="hw-bar-fill ${hwBarClass(diskPct)}" style="width:${diskPct}%"></div></div>
+              <div class="hw-stat-line"><span>Free</span><span>${d.disk.free_gib} GiB</span></div>
+            </div>
+          </div>
+
+          <div class="hw-section">
+            <div class="hw-section-title">
+              <span>DOCKER CONTAINERS</span>
+              <span>${(d.docker.containers || []).length} total</span>
+            </div>
+            ${dockerErr || (cRows ? `<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th>NAME</th><th>STATE</th><th>IMAGE</th><th>CPU</th><th>MEM</th><th>STATUS</th></tr></thead><tbody>${cRows}</tbody></table></div>` : `<div class="hw-empty">No containers found.</div>`)}
+          </div>
+
+          <div class="hw-section">
+            <div class="hw-section-title">
+              <span>DOCKER IMAGES</span>
+              <span>${(d.docker.images || []).length} total</span>
+            </div>
+            ${dockerErr || (iRows ? `<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th>REPOSITORY:TAG</th><th>ID</th><th>SIZE</th><th>CREATED</th></tr></thead><tbody>${iRows}</tbody></table></div>` : `<div class="hw-empty">No images found.</div>`)}
+          </div>
+        `;
+      } catch (e) {
+        hwStamp.textContent = 'Scan failed';
+        hwBody.innerHTML = `<div class="hw-empty">Could not reach /api/hardware: ${hwEsc(e)}</div>`;
+      } finally {
+        hwRefreshBtn.disabled = false;
+        hwRefreshBtn.textContent = '↻ REFRESH';
+      }
+    }
+
+    hwBtn.onclick = () => {
+      hwBackdrop.classList.add('open');
+      scanHardware();
+    };
+    hwCloseBtn.onclick = () => hwBackdrop.classList.remove('open');
+    hwBackdrop.onclick = (e) => {
+      if (e.target === hwBackdrop) hwBackdrop.classList.remove('open');
+    };
+    hwRefreshBtn.onclick = scanHardware;
+
+    syncComposerState();
+    renderChatList();
+    renderMessages();
+    refreshModels();
+    setInterval(pollStatus, 2500);
+  </script>
+</body>
+
+</html>

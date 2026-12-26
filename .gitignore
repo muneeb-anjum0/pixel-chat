@@ -1,0 +1,41 @@
+# Local AI models (huge files — never commit these!)
+model/*
+!model/.gitkeep
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Hugging Face / ML caches
+.cache/
+.huggingface/
+hf_cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+
+# Logs & temp files
+*.log
+*.tmp
+*.pid
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
