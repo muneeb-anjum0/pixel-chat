@@ -33,6 +33,7 @@ llama_proc = None
 active_model_id = None
 active_vision = False
 active_ctx_size = 4096
+active_plan_note = ""
 status_text = "offline"  # offline | starting | online | error
 stage_text = ""
 last_error = ""
@@ -99,7 +100,67 @@ def scan_models():
                 "mmproj_path": None,
             })
 
-    models.sort(key=lambda m: m["name"].lower())
+    # Enrich models with live VRAM fit + estimated speed ranking (fastest -> slowest)
+    free_vram_gb = 7.0
+    if shutil.which("nvidia-smi"):
+        try:
+            out = subprocess.check_output(
+                ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                stderr=subprocess.DEVNULL, timeout=2,
+            ).decode().strip().splitlines()[0]
+            free_vram_gb = max(1.0, int(out.strip()) / 1024.0)
+        except Exception:
+            pass
+
+    def _infer_best_for(name: str, has_vision: bool) -> str:
+        low = name.lower()
+        if "coder" in low:
+            return "Coding & debugging"
+        if has_vision or "gemma-3" in low or "gemma-4" in low or "qwen3.5" in low:
+            return "Vision & general chat"
+        if "1.5b" in low or "2b" in low:
+            return "Ultra-fast quick replies"
+        if "3b" in low or "mini" in low:
+            return "Fast everyday chat"
+        return "Balanced reasoning & chat"
+
+    for m in models:
+        size = m["size_gb"]
+        is_gguf = m["format"] == "gguf"
+        fits_gpu = size <= (free_vram_gb * 0.90)
+        if fits_gpu:
+            m["fit_label"] = "FULL GPU"
+        elif size <= (free_vram_gb * 1.35):
+            m["fit_label"] = "PARTIAL GPU"
+        else:
+            m["fit_label"] = "RAM OFFLOAD"
+
+        # GGUF is significantly faster than unquantized safetensors per GB
+        effective_cost = size * (0.45 if is_gguf else 1.0)
+        if not fits_gpu:
+            effective_cost += 8.0
+        m["_cost"] = effective_cost
+
+        if effective_cost <= 3.5:
+            m["speed_label"] = "FAST"
+        elif effective_cost <= 7.5:
+            m["speed_label"] = "MED"
+        else:
+            m["speed_label"] = "SLOW"
+
+        m["best_for"] = _infer_best_for(m["name"], m["has_vision"])
+        if not is_gguf and not fits_gpu:
+            m["tip"] = "Enable 4-bit (bitsandbytes) or use a Q4 GGUF for much faster speeds."
+        elif is_gguf and fits_gpu:
+            m["tip"] = "Fits cleanly on GPU via quantized llama.cpp — great speed!"
+        elif fits_gpu:
+            m["tip"] = "Fits in VRAM. Still slower than GGUF because it's 16-bit."
+        else:
+            m["tip"] = "Spills into system RAM; expect slower token generation."
+
+    models.sort(key=lambda m: (m["_cost"], m["size_gb"], m["name"].lower()))
+    for m in models:
+        m.pop("_cost", None)
     return models
 
 
@@ -309,7 +370,23 @@ def collect_hardware_snapshot():
                 "vram_free_gib": round(free_i / 1024, 2),
                 "vram_pct": round((used_i / total_i) * 100.0, 1) if total_i else 0,
                 "temp_c": int(temp_c) if temp_c.isdigit() else None,
+                "processes": [],
             }
+            try:
+                pout = subprocess.check_output(
+                    ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"],
+                    stderr=subprocess.DEVNULL, timeout=3,
+                ).decode().strip()
+                procs = []
+                for line in pout.splitlines():
+                    if not line.strip():
+                        continue
+                    parts = [p.strip() for p in line.split(",")]
+                    if len(parts) >= 3:
+                        procs.append({"pid": parts[0], "name": parts[1], "mem_mib": parts[2]})
+                snap["gpu"]["processes"] = procs
+            except Exception:
+                pass
         except Exception:
             pass
 
@@ -394,8 +471,8 @@ def collect_hardware_snapshot():
     return snap
 
 
-def launch_model(model, use_vision, ctx_size=8192):
-    global llama_proc, active_model_id, active_vision, status_text, stage_text, last_error, runtime_mode
+def launch_model(model, use_vision, ctx_size=8192, use_4bit=False):
+    global llama_proc, active_model_id, active_vision, status_text, stage_text, last_error, runtime_mode, active_plan_note
     is_hf = model.get("format") == "safetensors"
     if is_hf:
         runtime_mode = "transformers"
@@ -410,7 +487,7 @@ def launch_model(model, use_vision, ctx_size=8192):
 
     plan = pick_smart_ctx(model, use_vision)
     smart_ctx = plan["ctx_size"]
-    vram_note = plan["note"]
+    vram_note = plan["note"] + (" · 4-bit" if (is_hf and use_4bit) else "")
     with state_lock:
         stop_llama()
         status_text = "starting"
@@ -419,6 +496,7 @@ def launch_model(model, use_vision, ctx_size=8192):
         active_vision = bool(use_vision and model["has_vision"])
         global active_ctx_size
         active_ctx_size = smart_ctx
+        active_plan_note = vram_note
         last_error = ""
 
     recent_stderr = []
@@ -458,6 +536,8 @@ def launch_model(model, use_vision, ctx_size=8192):
                     "--max-cpu-mib", str(plan["max_cpu_mib"]),
                     "--max-ctx", str(smart_ctx),
                 ]
+                if use_4bit:
+                    cmd.append("--load-in-4bit")
                 llama_proc = subprocess.Popen(
                     cmd,
                     stdout=subprocess.DEVNULL,
@@ -580,7 +660,9 @@ class Handler(BaseHTTPRequestHandler):
                     "status": status_text,
                     "stage": stage_text,
                     "error": last_error,
-                    "runtime": detect_runtime(),
+                    "runtime": runtime_mode or detect_runtime(),
+                    "ctx_size": active_ctx_size,
+                    "plan_note": active_plan_note,
                 })
             return
 
@@ -643,14 +725,61 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/load":
             model_id = payload.get("model_id")
             use_vision = bool(payload.get("vision", False))
+            use_4bit = bool(payload.get("load_in_4bit", False))
             ctx_size = int(payload.get("ctx_size", 8192))
             models = scan_models()
             match = next((m for m in models if m["id"] == model_id), None)
             if not match:
                 self._send_json(404, {"error": "Model not found"})
                 return
-            launch_model(match, use_vision, ctx_size=ctx_size)
+            launch_model(match, use_vision, ctx_size=ctx_size, use_4bit=use_4bit)
             self._send_json(200, {"ok": True, "status": "starting"})
+            return
+
+        if self.path == "/api/docker/action":
+            action = str(payload.get("action", "")).lower()
+            target = str(payload.get("target", "")).strip()
+            if action not in ("stop", "rm") or not target:
+                self._send_json(400, {"error": "Invalid docker action or target"})
+                return
+            if target == "ghcr.io/ggml-org/llama.cpp:server-cuda":
+                self._send_json(403, {"error": "Cannot modify critical PixelChat image"})
+                return
+            if not shutil.which("docker"):
+                self._send_json(500, {"error": "docker CLI not found"})
+                return
+            cmd = ["docker", "stop", target] if action == "stop" else ["docker", "rm", "-f", target]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+            if res.returncode != 0:
+                self._send_json(500, {"error": (res.stderr or res.stdout or "Docker action failed").strip()})
+                return
+            self._send_json(200, {"ok": True, "action": action, "target": target})
+            return
+
+        if self.path == "/api/gpu/kill":
+            try:
+                pid = int(payload.get("pid", 0))
+            except Exception:
+                self._send_json(400, {"error": "Invalid PID"})
+                return
+            if pid <= 1 or pid == os.getpid():
+                self._send_json(403, {"error": "Cannot stop critical process"})
+                return
+            try:
+                os.kill(pid, signal.SIGTERM)
+                time.sleep(0.3)
+                try:
+                    os.kill(pid, 0)
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                self._send_json(200, {"ok": True, "pid": pid})
+            except ProcessLookupError:
+                self._send_json(200, {"ok": True, "pid": pid})
+            except PermissionError:
+                self._send_json(403, {"error": f"Permission denied stopping PID {pid}"})
+            except Exception as e:
+                self._send_json(500, {"error": str(e)})
             return
 
         if self.path == "/api/stop":
@@ -661,7 +790,14 @@ class Handler(BaseHTTPRequestHandler):
 
         if self.path == "/api/chat":
             # Auto-manage input/output tokens so we never overflow active_ctx_size
-            msgs = payload.get("messages", [])
+            msgs = list(payload.get("messages", []))
+            if not msgs or msgs[0].get("role") != "system":
+                msgs.insert(0, {
+                    "role": "system",
+                    "content": "Be concise, direct, and stay strictly on topic. Answer the question plainly without unnecessary filler or rambling.",
+                })
+            if "temperature" not in payload:
+                payload["temperature"] = 0.35
             def _est_tokens(m):
                 c = m.get("content", "")
                 if isinstance(c, str):

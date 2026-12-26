@@ -1654,6 +1654,212 @@
     }
     #hwBtn:hover { transform: translate(-2px, -2px) rotate(-2deg); box-shadow: 4px 4px 0 var(--ink); }
   </style>
+  <style id="pixel-polish-pass">
+    /* Keyboard focus accessibility in pixel style */
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--sky) !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Crisp open & close animations for modal + boxes (never on live refresh) */
+    @keyframes hwModalOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(10px) scale(0.96); }
+    }
+    .hw-backdrop.open .hw-modal {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hw-backdrop.hw-anim-in .hw-card {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hw-backdrop.hw-anim-in .hw-card:nth-child(2) { animation-delay: 0.04s; }
+    .hw-backdrop.hw-anim-in .hw-card:nth-child(3) { animation-delay: 0.08s; }
+    .hw-backdrop.hw-anim-in .hw-card:nth-child(4) { animation-delay: 0.12s; }
+    .hw-backdrop.hw-anim-in .hw-card:nth-child(5) { animation-delay: 0.16s; }
+    .hw-backdrop.hw-anim-in .hw-section {
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: 0.1s;
+    }
+    .hw-backdrop.closing {
+      display: flex;
+    }
+    .hw-backdrop.closing .hw-modal {
+      animation: hwModalOut 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+    }
+    .hw-backdrop.closing .hw-card,
+    .hw-backdrop.closing .hw-section {
+      animation: hwModalOut 0.16s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+    }
+    .hw-card {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .hw-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    /* Refresh button active pulse */
+    #hwRefreshBtn:disabled {
+      opacity: 0.78;
+      cursor: wait;
+      animation: pulseDot 0.9s ease-in-out infinite;
+    }
+
+    /* Tactile lift for toggle pills & sidebar export/import buttons */
+    .toggle-pill {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .toggle-pill:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .toggle-pill:has(input:checked) {
+      background: var(--mint);
+    }
+    #exportChatsBtn:hover,
+    #importChatsBtn:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 3px 4px 0 var(--ink);
+    }
+    .hw-table tbody tr {
+      transition: background 0.1s ease;
+    }
+    .hw-table tbody tr:hover {
+      background: #fff7e2;
+    }
+
+    /* Fix composer-wrap clipping/overflow when an image is attached */
+    .composer-wrap {
+      height: auto !important;
+      min-height: 78px !important;
+      padding: 10px 24px !important;
+    }
+    .attached-preview.visible {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      margin-bottom: 8px !important;
+      padding: 6px 10px !important;
+      background: var(--card) !important;
+      border: 2px solid var(--ink) !important;
+      box-shadow: var(--sh-sm) !important;
+      max-width: 100% !important;
+    }
+    .attached-preview img {
+      max-height: 54px !important;
+      max-width: 120px !important;
+      object-fit: cover !important;
+      border: 2px solid var(--ink) !important;
+      display: block !important;
+    }
+    .attached-preview #attachedName {
+      flex: 1 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      font-size: 11px !important;
+    }
+
+    /* Make error text readable & clickable to see the full error */
+    .topbar-right #errorBanner #errMsg {
+      max-width: 340px !important;
+      cursor: pointer !important;
+      text-decoration: underline dotted rgba(30, 30, 30, 0.45) !important;
+    }
+
+    /* Smart Model Hover Tooltip */
+    .model-tooltip {
+      position: fixed;
+      z-index: 250;
+      width: 280px;
+      background: var(--card);
+      border: var(--b);
+      box-shadow: var(--sh-lg);
+      padding: 10px 12px;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 10.5px;
+      animation: popIn 0.14s ease both;
+    }
+    .model-tooltip.visible { display: flex; }
+    .mt-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-bottom: 2px dashed #e5dec9;
+      padding-bottom: 5px;
+      word-break: break-word;
+    }
+    .mt-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mt-badge {
+      font-family: 'Silkscreen', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border: 1.5px solid var(--ink);
+      background: #eceae4;
+    }
+    .mt-badge.fast { background: var(--mint); }
+    .mt-badge.med { background: var(--yellow); }
+    .mt-badge.slow { background: var(--coral); }
+    .mt-badge.gpu { background: var(--sky); }
+    .mt-row { display: flex; justify-content: space-between; gap: 8px; }
+    .mt-row span { color: var(--muted); font-family: 'Silkscreen', monospace; font-size: 8.5px; }
+    .mt-tip {
+      font-size: 9.5px;
+      color: var(--ink);
+      background: #fff7e2;
+      border: 1.5px solid var(--ink);
+      padding: 5px 7px;
+      line-height: 1.35;
+    }
+
+    /* Fun animated Claude-style thinking indicator */
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .thinking-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      color: var(--ink);
+      padding: 2px 0;
+    }
+    .thinking-star {
+      display: inline-block;
+      color: #d97706;
+      animation: wiggle 0.9s ease-in-out infinite;
+    }
+    .thinking-dots {
+      display: inline-flex;
+      gap: 3px;
+      margin-left: 1px;
+    }
+    .thinking-dots i {
+      width: 5px;
+      height: 5px;
+      background: var(--ink);
+      display: inline-block;
+      animation: dotBounce 1.1s infinite ease-in-out;
+    }
+    .thinking-dots i:nth-child(2) { animation-delay: 0.16s; }
+    .thinking-dots i:nth-child(3) { animation-delay: 0.32s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -1667,6 +1873,11 @@
         <button class="btn btn-icon btn-peach" id="collapseBtn" title="Collapse sidebar">«</button>
       </div>
       <button class="btn btn-primary" id="newChatBtn">+ New Chat</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-lilac" id="exportChatsBtn" style="flex:1;padding:6px 8px;font-size:9.5px;" title="Export chats as JSON">↓ Export</button>
+        <button class="btn btn-peach" id="importChatsBtn" style="flex:1;padding:6px 8px;font-size:9.5px;" title="Import chats JSON">↑ Import</button>
+        <input type="file" id="importChatsInput" accept="application/json" hidden />
+      </div>
       <div class="chat-list" id="chatList"></div>
       <div class="sidebar-foot">
         <div class="specs-card" id="specsCard">
@@ -1700,6 +1911,11 @@
             <input type="checkbox" id="visionToggle" />
             <span class="pixel-check"></span>
             <span>Vision</span>
+          </label>
+          <label class="toggle-pill" title="4-bit NF4 quantization for .safetensors models (requires bitsandbytes)">
+            <input type="checkbox" id="fourBitToggle" />
+            <span class="pixel-check"></span>
+            <span>4-bit</span>
           </label>
           <button class="btn btn-mint" id="loadBtn">Load</button>
           <button class="btn btn-coral" id="stopBtn" title="Unload model to free VRAM">Stop</button>
@@ -1752,14 +1968,17 @@
     </main>
   </div>
 
+  <!-- Smart Model Hover Tooltip -->
+  <div class="model-tooltip" id="modelTooltip"></div>
+
   <!-- Hardware & Docker Scanner Modal (manual refresh only) -->
   <div class="hw-backdrop" id="hwBackdrop">
     <div class="hw-modal" role="dialog" aria-label="Hardware and Docker Scanner">
       <div class="hw-head">
         <span>⚙ HARDWARE & DOCKER SCANNER</span>
         <div class="hw-head-actions">
-          <span class="hw-meta" id="hwStamp">Not scanned yet</span>
-          <button type="button" class="btn btn-mint" id="hwRefreshBtn" style="padding:5px 10px;font-size:10px;">↻ REFRESH</button>
+          <span class="hw-pill running" id="hwLiveBadge">● LIVE</span>
+          <span class="hw-meta" id="hwStamp">Connecting...</span>
           <button type="button" class="btn btn-coral" id="hwCloseBtn" style="padding:5px 10px;font-size:10px;">X</button>
         </div>
       </div>
@@ -1820,17 +2039,46 @@
     function showError(title, msg) {
       errTitle.textContent = title;
       errMsg.textContent = msg;
+      errMsg.title = 'Click to view full error';
+      errMsg.onclick = () => {
+        hwStamp.textContent = title;
+        hwBody.innerHTML = `<div class="hw-section"><div class="hw-section-title"><span>${hwEsc(title)}</span><span>FULL ERROR</span></div><pre style="margin:0;padding:12px;font-size:11px;white-space:pre-wrap;word-break:break-word;background:#fffdf8;">${hwEsc(msg)}</pre></div>`;
+        hwBackdrop.classList.add('open');
+      };
       errorBanner.classList.add('visible');
     }
 
+    let activeAbort = null;
+    const THINKING_WORDS = [
+      'Stacking pixels',
+      'Blowing on the cartridge',
+      'Pressing Start',
+      'Charging VRAM',
+      'Respawning tokens',
+      'Unlocking combo',
+      'Rasterizing brainwaves',
+      'Rolling 8-bit dice',
+      'Loading next level',
+      'Forging reply'
+    ];
+
     function syncComposerState() {
       const ready = lastStatus === 'online';
-      sendBtn.disabled = !ready || isStreaming;
-      promptInput.placeholder = ready
-        ? 'Ask your local model anything... (Enter to send)'
-        : (lastStatus === 'starting'
-          ? 'Model is loading... hang tight! ★'
-          : 'Load a model first to start chatting! ★');
+      if (isStreaming) {
+        sendBtn.disabled = false;
+        sendBtn.textContent = '■ Stop';
+        sendBtn.className = 'btn btn-coral';
+        promptInput.placeholder = 'Generating... click ■ Stop to cancel (keeps text so far)';
+      } else {
+        sendBtn.disabled = !ready;
+        sendBtn.textContent = 'Send ↵';
+        sendBtn.className = 'btn btn-primary';
+        promptInput.placeholder = ready
+          ? 'Ask your local model anything... (Enter to send)'
+          : (lastStatus === 'starting'
+            ? 'Model is loading... hang tight! ★'
+            : 'Load a model first to start chatting! ★');
+      }
     }
     const messagesEl = $('messages');
     const chatListEl = $('chatList');
@@ -1869,6 +2117,7 @@
       const active = models.find((m) => m.id === selectedModelId);
       dropdownLabel.textContent = active ? active.name : 'Select model';
 
+      const modelTooltip = $('modelTooltip');
       for (const m of models) {
         const item = document.createElement('div');
         item.className = 'dropdown-item' + (m.id === selectedModelId ? ' selected' : '');
@@ -1881,12 +2130,34 @@
         left.appendChild(fmt);
         const pill = document.createElement('span');
         pill.className = 'size-pill';
-        pill.textContent = `${m.size_gb}G`;
+        pill.textContent = `${m.speed_label || ''} ${m.size_gb}G`.trim();
         item.append(left, pill);
+        item.onmouseenter = () => {
+          const spCls = (m.speed_label || 'med').toLowerCase();
+          modelTooltip.innerHTML = `
+            <div class="mt-title">${hwEsc(m.name)}</div>
+            <div class="mt-badges">
+              <span class="mt-badge ${spCls}">${hwEsc(m.speed_label || 'MED')}</span>
+              <span class="mt-badge gpu">${hwEsc(m.fit_label || 'AUTO')}</span>
+              <span class="mt-badge">${isHf ? 'SAFETENSORS' : 'GGUF'}</span>
+              ${m.has_vision ? '<span class="mt-badge fast">VISION</span>' : ''}
+            </div>
+            <div class="mt-row"><span>SIZE</span><b>${m.size_gb} GB</b></div>
+            <div class="mt-row"><span>BEST FOR</span><b>${hwEsc(m.best_for || 'General chat')}</b></div>
+            ${m.tip ? `<div class="mt-tip">${hwEsc(m.tip)}</div>` : ''}
+          `;
+          const rect = item.getBoundingClientRect();
+          const leftPos = rect.right + 10 + 280 < window.innerWidth ? rect.right + 10 : Math.max(8, rect.left - 290);
+          modelTooltip.style.left = leftPos + 'px';
+          modelTooltip.style.top = Math.min(window.innerHeight - 190, Math.max(8, rect.top)) + 'px';
+          modelTooltip.classList.add('visible');
+        };
+        item.onmouseleave = () => modelTooltip.classList.remove('visible');
         item.onclick = (e) => {
           e.stopPropagation();
           selectedModelId = m.id;
           modelDropdown.classList.remove('open');
+          modelTooltip.classList.remove('visible');
           renderDropdown();
         };
         dropdownMenu.appendChild(item);
@@ -2040,6 +2311,10 @@
         h = h.replace(/\n/g, '<br/>');
         return `<p>${h}</p>`;
       }).join('');
+      if (streaming && !text) {
+        const word = THINKING_WORDS[Math.floor(Date.now() / 1800) % THINKING_WORDS.length];
+        return `<span class="thinking-wrap"><span class="thinking-star">✦</span><span>${word}</span><span class="thinking-dots"><i></i><i></i><i></i></span></span>`;
+      }
       return streaming ? html + '<span class="typing-cursor"></span>' : html;
     }
 
@@ -2194,10 +2469,11 @@
     $('loadBtn').onclick = async () => {
       if (!selectedModelId) return;
       updateStatus('starting', '', 'ok');
+      const use4bit = $('fourBitToggle') ? $('fourBitToggle').checked : false;
       await fetch('/api/load', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model_id: selectedModelId, vision: visionToggle.checked, ctx_size: 8192 }),
+        body: JSON.stringify({ model_id: selectedModelId, vision: visionToggle.checked, ctx_size: 8192, load_in_4bit: use4bit }),
       });
     };
 
@@ -2228,7 +2504,18 @@
     };
 
     async function sendMessage() {
-      if (isStreaming) return;
+      if (isStreaming) {
+        if (activeAbort) {
+          activeAbort.abort();
+          activeAbort = null;
+        }
+        isStreaming = false;
+        syncComposerState();
+        saveChats();
+        renderMessages();
+        showToast('Generation stopped (partial reply kept)');
+        return;
+      }
       if (lastStatus !== 'online') {
         showToast(
           lastStatus === 'starting'
@@ -2301,10 +2588,12 @@
       });
 
       try {
+        activeAbort = new AbortController();
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ messages: apiMessages, stream: true }),
+          signal: activeAbort.signal,
         });
         if (!res.ok) {
           const errText = await res.text();
@@ -2374,9 +2663,16 @@
           }
         }
       } catch (e) {
-        showError('CONNECTION LOST (x_x)', String(e));
-        assistantMsg.text = `(x_x) Lost connection to the model server.`;
+        if (e && e.name === 'AbortError') {
+          // User clicked ■ Stop — keep whatever was already written!
+        } else {
+          showError('CONNECTION LOST (x_x)', String(e));
+          if (!assistantMsg.text) {
+            assistantMsg.text = `(x_x) Lost connection to the model server.`;
+          }
+        }
       } finally {
+        activeAbort = null;
         isStreaming = false;
         const specsCard = $('specsCard');
     const specsToggle = $('specsToggle');
@@ -2454,9 +2750,10 @@
     const hwBtn = $('hwBtn');
     const hwBackdrop = $('hwBackdrop');
     const hwCloseBtn = $('hwCloseBtn');
-    const hwRefreshBtn = $('hwRefreshBtn');
     const hwBody = $('hwBody');
     const hwStamp = $('hwStamp');
+    let hwInterval = null;
+    let hwBusy = false;
 
     function hwBarClass(pct) {
       if (pct >= 85) return 'high';
@@ -2467,13 +2764,12 @@
       return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
     async function scanHardware() {
-      hwRefreshBtn.disabled = true;
-      hwRefreshBtn.textContent = '...';
-      hwStamp.textContent = 'Scanning...';
+      if (hwBusy) return;
+      hwBusy = true;
       try {
         const res = await fetch('/api/hardware');
         const d = await res.json();
-        hwStamp.textContent = `Scanned @ ${d.timestamp || ''}`;
+        hwStamp.textContent = `Live @ ${d.timestamp || ''}`;
         const cpuPct = d.cpu.usage_pct ?? 0;
         const ramPct = d.ram.usage_pct ?? 0;
         const gpuPct = d.gpu.usage_pct ?? 0;
@@ -2481,23 +2777,50 @@
         const diskPct = d.disk.usage_pct ?? 0;
 
         const cRows = (d.docker.containers || []).map((c) => {
-          const stCls = (c.state || '').toLowerCase() === 'running' ? 'running' : 'exited';
+          const isRunning = (c.state || '').toLowerCase() === 'running';
+          const stCls = isRunning ? 'running' : 'exited';
+          const safeName = hwEsc(c.name);
+          const fullImg = String(c.image || '');
+          const shortImg = fullImg.includes('/') ? fullImg.split('/').pop() : fullImg;
+          const fullStatus = String(c.status || '');
+          const shortStatus = fullStatus
+            .replace(/minutes?/gi, 'm')
+            .replace(/seconds?/gi, 's')
+            .replace(/hours?/gi, 'h')
+            .replace(/days?/gi, 'd')
+            .replace(/\(healthy\)/gi, '(ok)');
+          const fullMem = `${c.mem_usage} (${c.mem_pct})`;
           return `<tr>
-            <td><b>${hwEsc(c.name)}</b></td>
+            <td title="${safeName}" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;"><b>${safeName}</b></td>
             <td><span class="hw-pill ${stCls}">${hwEsc(c.state)}</span></td>
-            <td>${hwEsc(c.image)}</td>
+            <td title="${hwEsc(fullImg)}" style="max-width:155px;overflow:hidden;text-overflow:ellipsis;">${hwEsc(shortImg)}</td>
             <td>${hwEsc(c.cpu_pct)}</td>
-            <td>${hwEsc(c.mem_usage)} (${hwEsc(c.mem_pct)})</td>
-            <td>${hwEsc(c.status)}</td>
+            <td title="${hwEsc(fullMem)}" style="max-width:115px;overflow:hidden;text-overflow:ellipsis;">${hwEsc(c.mem_pct)}</td>
+            <td title="${hwEsc(fullStatus)}" style="max-width:115px;overflow:hidden;text-overflow:ellipsis;">${hwEsc(shortStatus)}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              ${isRunning ? `<button type="button" class="btn btn-yellow" data-dact="stop" data-dtgt="${safeName}" style="padding:2px 6px;font-size:8.5px;">STOP</button>` : ''}
+              <button type="button" class="btn btn-coral" data-dact="rm" data-dtgt="${safeName}" style="padding:2px 6px;font-size:8.5px;">RM</button>
+            </td>
           </tr>`;
         }).join('');
 
-        const iRows = (d.docker.images || []).map((im) => `<tr>
-          <td><b>${hwEsc(im.repo)}:${hwEsc(im.tag)}</b></td>
+        const pRows = (d.gpu.processes || []).map((p) => `<tr>
+          <td><b>${hwEsc(p.pid)}</b></td>
+          <td title="${hwEsc(p.name)}" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;">${hwEsc(p.name)}</td>
+          <td>${hwEsc(p.mem_mib)} MiB</td>
+          <td style="text-align:right;"><button type="button" class="btn btn-coral" data-gkill="${hwEsc(p.pid)}" style="padding:2px 8px;font-size:8.5px;">EXIT</button></td>
+        </tr>`).join('');
+
+        const iRows = (d.docker.images || []).map((im) => {
+          const fullRef = `${im.repo}:${im.tag}`;
+          const isReq = fullRef === 'ghcr.io/ggml-org/llama.cpp:server-cuda';
+          return `<tr>
+          <td><b>${hwEsc(fullRef)}</b> ${isReq ? '<span class="hw-pill running">REQUIRED</span>' : ''}</td>
           <td>${hwEsc(im.id)}</td>
           <td>${hwEsc(im.size)}</td>
           <td>${hwEsc(im.created)}</td>
-        </tr>`).join('');
+        </tr>`;
+        }).join('');
 
         const dockerErr = d.docker.error ? `<div class="hw-empty">Docker error: ${hwEsc(d.docker.error)}</div>` : '';
 
@@ -2535,10 +2858,18 @@
 
           <div class="hw-section">
             <div class="hw-section-title">
+              <span>GPU PROCESSES</span>
+              <span>${(d.gpu.processes || []).length} active</span>
+            </div>
+            ${pRows ? `<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th>PID</th><th>PROCESS</th><th>VRAM</th><th style="text-align:right;">ACTION</th></tr></thead><tbody>${pRows}</tbody></table></div>` : `<div class="hw-empty">No compute processes using GPU VRAM.</div>`}
+          </div>
+
+          <div class="hw-section">
+            <div class="hw-section-title">
               <span>DOCKER CONTAINERS</span>
               <span>${(d.docker.containers || []).length} total</span>
             </div>
-            ${dockerErr || (cRows ? `<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th>NAME</th><th>STATE</th><th>IMAGE</th><th>CPU</th><th>MEM</th><th>STATUS</th></tr></thead><tbody>${cRows}</tbody></table></div>` : `<div class="hw-empty">No containers found.</div>`)}
+            ${dockerErr || (cRows ? `<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th>NAME</th><th>STATE</th><th>IMAGE</th><th>CPU</th><th>MEM</th><th>STATUS</th><th style="text-align:right;">ACTIONS</th></tr></thead><tbody>${cRows}</tbody></table></div>` : `<div class="hw-empty">No containers found.</div>`)}
           </div>
 
           <div class="hw-section">
@@ -2553,20 +2884,102 @@
         hwStamp.textContent = 'Scan failed';
         hwBody.innerHTML = `<div class="hw-empty">Could not reach /api/hardware: ${hwEsc(e)}</div>`;
       } finally {
-        hwRefreshBtn.disabled = false;
-        hwRefreshBtn.textContent = '↻ REFRESH';
+        hwBusy = false;
       }
     }
 
-    hwBtn.onclick = () => {
-      hwBackdrop.classList.add('open');
+    function openHwModal() {
+      hwBackdrop.classList.remove('closing');
+      hwBackdrop.classList.add('open', 'hw-anim-in');
       scanHardware();
-    };
-    hwCloseBtn.onclick = () => hwBackdrop.classList.remove('open');
+      setTimeout(() => hwBackdrop.classList.remove('hw-anim-in'), 480);
+      if (!hwInterval) hwInterval = setInterval(scanHardware, 1500);
+    }
+    function closeHwModal() {
+      if (hwInterval) { clearInterval(hwInterval); hwInterval = null; }
+      hwBackdrop.classList.remove('hw-anim-in');
+      hwBackdrop.classList.add('closing');
+      setTimeout(() => hwBackdrop.classList.remove('open', 'closing'), 180);
+    }
+
+    hwBtn.onclick = openHwModal;
+    hwCloseBtn.onclick = closeHwModal;
     hwBackdrop.onclick = (e) => {
-      if (e.target === hwBackdrop) hwBackdrop.classList.remove('open');
+      if (e.target === hwBackdrop) closeHwModal();
     };
-    hwRefreshBtn.onclick = scanHardware;
+    hwBody.addEventListener('click', async (e) => {
+      const gbtn = e.target.closest('[data-gkill]');
+      if (gbtn) {
+        const pid = gbtn.getAttribute('data-gkill');
+        gbtn.disabled = true;
+        try {
+          const res = await fetch('/api/gpu/kill', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pid }),
+          });
+          const out = await res.json();
+          if (!res.ok) showToast(out.error || 'Could not stop process', 'coral');
+          else showToast(`Freed VRAM (stopped PID ${pid})`);
+          await scanHardware();
+        } catch (err) {
+          showToast('Error stopping GPU process', 'coral');
+        }
+        return;
+      }
+      const btn = e.target.closest('[data-dact]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-dact');
+      const target = btn.getAttribute('data-dtgt');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/docker/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, target }),
+        });
+        const out = await res.json();
+        if (!res.ok) showToast(out.error || 'Docker action failed', 'coral');
+        else showToast(`Container ${action}: ${target}`);
+        await scanHardware();
+      } catch (err) {
+        showToast('Docker action error', 'coral');
+      }
+    });
+
+    // Export / Import chats
+    $('exportChatsBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(chats, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pixelchat-history-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Chats exported!');
+    };
+    $('importChatsBtn').onclick = () => $('importChatsInput').click();
+    $('importChatsInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid format');
+          chats = parsed;
+          currentChatId = chats[0]?.id || null;
+          saveChats();
+          renderChatList();
+          renderMessages();
+          showToast(`Imported ${chats.length} chat(s)!`);
+        } catch (err) {
+          showToast('Invalid chat JSON file', 'coral');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
 
     syncComposerState();
     renderChatList();
