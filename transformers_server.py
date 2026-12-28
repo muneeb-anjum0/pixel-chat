@@ -94,6 +94,7 @@ def load_hf_model(
 
     if load_in_4bit and has_cuda:
         try:
+            import bitsandbytes  # noqa: F401
             from transformers import BitsAndBytesConfig
             load_kwargs["quantization_config"] = BitsAndBytesConfig(
                 load_in_4bit=True,

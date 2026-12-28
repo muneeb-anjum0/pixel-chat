@@ -100,15 +100,16 @@ def scan_models():
                 "mmproj_path": None,
             })
 
-    # Enrich models with live VRAM fit + estimated speed ranking (fastest -> slowest)
-    free_vram_gb = 7.0
+    # Enrich models with GPU capacity fit + Tier ranking (FAST / MED / SLOW)
+    # Use TOTAL GPU VRAM (not temporarily-occupied free VRAM) so ranking stays accurate while a model is loaded!
+    total_vram_gb = 8.0
     if shutil.which("nvidia-smi"):
         try:
             out = subprocess.check_output(
-                ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                ["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
                 stderr=subprocess.DEVNULL, timeout=2,
             ).decode().strip().splitlines()[0]
-            free_vram_gb = max(1.0, int(out.strip()) / 1024.0)
+            total_vram_gb = max(1.0, int(out.strip()) / 1024.0)
         except Exception:
             pass
 
@@ -127,40 +128,43 @@ def scan_models():
     for m in models:
         size = m["size_gb"]
         is_gguf = m["format"] == "gguf"
-        fits_gpu = size <= (free_vram_gb * 0.90)
+        fits_gpu = size <= (total_vram_gb * 0.88)
         if fits_gpu:
             m["fit_label"] = "FULL GPU"
-        elif size <= (free_vram_gb * 1.35):
+        elif size <= (total_vram_gb * 1.25):
             m["fit_label"] = "PARTIAL GPU"
         else:
             m["fit_label"] = "RAM OFFLOAD"
 
-        # GGUF is significantly faster than unquantized safetensors per GB
-        effective_cost = size * (0.45 if is_gguf else 1.0)
+        # Quantized GGUF on CUDA is ~3x faster than unquantized 16-bit safetensors
+        score = size * (0.45 if is_gguf else 1.0)
         if not fits_gpu:
-            effective_cost += 8.0
-        m["_cost"] = effective_cost
+            score += 6.0
+        m["_score"] = score
 
-        if effective_cost <= 3.5:
-            m["speed_label"] = "FAST"
-        elif effective_cost <= 7.5:
-            m["speed_label"] = "MED"
+        if is_gguf and fits_gpu:
+            m["tier"] = "FAST"
+        elif fits_gpu and size <= 6.2:
+            m["tier"] = "MED"
+        elif fits_gpu:
+            m["tier"] = "HEAVY"
         else:
-            m["speed_label"] = "SLOW"
+            m["tier"] = "SLOW"
+        m["speed_label"] = m["tier"]
 
         m["best_for"] = _infer_best_for(m["name"], m["has_vision"])
         if not is_gguf and not fits_gpu:
-            m["tip"] = "Enable 4-bit (bitsandbytes) or use a Q4 GGUF for much faster speeds."
+            m["tip"] = "Enable 4-bit (bitsandbytes) or grab a Q4 GGUF for huge speedups."
         elif is_gguf and fits_gpu:
-            m["tip"] = "Fits cleanly on GPU via quantized llama.cpp — great speed!"
+            m["tip"] = "Fits cleanly on GPU via quantized llama.cpp — best speed & quality!"
         elif fits_gpu:
-            m["tip"] = "Fits in VRAM. Still slower than GGUF because it's 16-bit."
+            m["tip"] = "Fits in VRAM, but slower than GGUF because it's unquantized 16-bit."
         else:
-            m["tip"] = "Spills into system RAM; expect slower token generation."
+            m["tip"] = "Exceeds VRAM and spills into RAM; expect slower token generation."
 
-    models.sort(key=lambda m: (m["_cost"], m["size_gb"], m["name"].lower()))
+    models.sort(key=lambda m: (0 if m["tier"] == "FAST" else 1 if m["tier"] == "MED" else 2 if m["tier"] == "HEAVY" else 3, m["_score"], m["size_gb"], m["name"].lower()))
     for m in models:
-        m.pop("_cost", None)
+        m.pop("_score", None)
     return models
 
 
@@ -633,6 +637,8 @@ class Handler(BaseHTTPRequestHandler):
             html = (BASE_DIR / "index.html").read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
             self.send_header("Content-Length", str(len(html)))
             self.end_headers()
             self.wfile.write(html)
@@ -739,16 +745,21 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/docker/action":
             action = str(payload.get("action", "")).lower()
             target = str(payload.get("target", "")).strip()
-            if action not in ("stop", "rm") or not target:
+            if action not in ("stop", "rm", "rmi") or not target:
                 self._send_json(400, {"error": "Invalid docker action or target"})
                 return
-            if target == "ghcr.io/ggml-org/llama.cpp:server-cuda":
-                self._send_json(403, {"error": "Cannot modify critical PixelChat image"})
+            if "ghcr.io/ggml-org/llama.cpp:server-cuda" in target or target == "e9f4ea45636b":
+                self._send_json(403, {"error": "Cannot remove critical PixelChat image"})
                 return
             if not shutil.which("docker"):
                 self._send_json(500, {"error": "docker CLI not found"})
                 return
-            cmd = ["docker", "stop", target] if action == "stop" else ["docker", "rm", "-f", target]
+            if action == "stop":
+                cmd = ["docker", "stop", target]
+            elif action == "rm":
+                cmd = ["docker", "rm", "-f", target]
+            else:
+                cmd = ["docker", "rmi", "-f", target]
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
             if res.returncode != 0:
                 self._send_json(500, {"error": (res.stderr or res.stdout or "Docker action failed").strip()})
@@ -788,6 +799,91 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "status": "offline"})
             return
 
+        if self.path == "/api/agent/tool":
+            tool = str(payload.get("tool", ""))
+            args = payload.get("args") or {}
+            raw_ws = str(payload.get("workspace") or "").strip()
+            workspace = Path(raw_ws).expanduser().resolve() if raw_ws else BASE_DIR.resolve()
+            if not workspace.exists():
+                self._send_json(400, {"error": f"Workspace folder does not exist: {workspace}"})
+                return
+            if not workspace.is_dir():
+                self._send_json(400, {"error": f"Workspace is not a directory: {workspace}"})
+                return
+
+            def _safe_path(rel):
+                p = (workspace / str(rel or ".")).resolve()
+                if not str(p).startswith(str(workspace)):
+                    raise ValueError("Path escapes workspace directory")
+                return p
+
+            try:
+                if tool == "list_files":
+                    p = _safe_path(args.get("path", "."))
+                    entries = []
+                    for item in sorted(p.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower())):
+                        if item.name in (".git", "node_modules", "__pycache__", ".venv", "model"):
+                            continue
+                        entries.append(item.name + ("/" if item.is_dir() else ""))
+                    self._send_json(200, {"ok": True, "result": "\n".join(entries[:200]) or "(empty)"})
+                elif tool == "read_file":
+                    p = _safe_path(args.get("path", ""))
+                    if not p.is_file():
+                        self._send_json(404, {"error": f"File not found: {p.name}"})
+                        return
+                    lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+                    s = max(1, int(args.get("start_line") or 1))
+                    e = min(len(lines), int(args.get("end_line") or min(len(lines), s + 200)))
+                    out = "\n".join(f"{i}: {lines[i-1]}" for i in range(s, e + 1))
+                    self._send_json(200, {"ok": True, "result": out[:12000]})
+                elif tool == "write_file":
+                    rel = str(args.get("path", "")).strip()
+                    if not rel:
+                        self._send_json(400, {"error": "Missing file path"})
+                        return
+                    p = _safe_path(rel)
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    content = str(args.get("content", ""))
+                    p.write_text(content, encoding="utf-8")
+                    self._send_json(200, {
+                        "ok": True,
+                        "path": str(p),
+                        "result": f"Wrote {p.relative_to(workspace)} ({len(content)} bytes)",
+                    })
+                elif tool == "edit_file":
+                    p = _safe_path(args.get("path", ""))
+                    txt = p.read_text(encoding="utf-8")
+                    tgt = str(args.get("target", ""))
+                    rep = str(args.get("replacement", ""))
+                    if not tgt or tgt not in txt:
+                        self._send_json(400, {"error": "Target text not found in file"})
+                        return
+                    p.write_text(txt.replace(tgt, rep, 1), encoding="utf-8")
+                    self._send_json(200, {"ok": True, "result": f"Edited {p.relative_to(workspace)}"})
+                elif tool == "search_text":
+                    q = str(args.get("query", "")).strip()
+                    if not q:
+                        self._send_json(400, {"error": "Empty query"})
+                        return
+                    res = subprocess.run(
+                        ["grep", "-rnI", "--exclude-dir=.git", "--exclude-dir=node_modules", "--exclude-dir=model", "--exclude-dir=.venv", q, str(workspace)],
+                        capture_output=True, text=True, timeout=8,
+                    )
+                    self._send_json(200, {"ok": True, "result": (res.stdout or "No matches")[:8000]})
+                elif tool == "run_command":
+                    cmd = str(args.get("command", "")).strip()
+                    if not cmd:
+                        self._send_json(400, {"error": "Empty command"})
+                        return
+                    res = subprocess.run(cmd, shell=True, cwd=str(workspace), capture_output=True, text=True, timeout=30)
+                    out = (res.stdout + ("\n" + res.stderr if res.stderr else "")).strip()
+                    self._send_json(200, {"ok": res.returncode == 0, "exit_code": res.returncode, "result": out[:10000] or f"(exit {res.returncode})"})
+                else:
+                    self._send_json(400, {"error": f"Unknown tool: {tool}"})
+            except Exception as exc:
+                self._send_json(500, {"error": str(exc)})
+            return
+
         if self.path == "/api/chat":
             # Auto-manage input/output tokens so we never overflow active_ctx_size
             msgs = list(payload.get("messages", []))
@@ -798,6 +894,9 @@ class Handler(BaseHTTPRequestHandler):
                 })
             if "temperature" not in payload:
                 payload["temperature"] = 0.35
+            # Disable hidden chain-of-thought essays on thinking models (e.g. Qwen3.5) for instant replies
+            if "chat_template_kwargs" not in payload:
+                payload["chat_template_kwargs"] = {"enable_thinking": False}
             def _est_tokens(m):
                 c = m.get("content", "")
                 if isinstance(c, str):
@@ -843,10 +942,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Cache-Control", "no-cache")
                 self.end_headers()
                 while True:
-                    chunk = resp.read(256)
-                    if not chunk:
+                    line = resp.readline()
+                    if not line:
                         break
-                    self.wfile.write(chunk)
+                    self.wfile.write(line)
                     self.wfile.flush()
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", errors="replace")

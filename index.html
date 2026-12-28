@@ -22,8 +22,8 @@
     const _reveal = () => document.documentElement.classList.remove('app-loading');
     Promise.race([
       document.fonts ? document.fonts.ready : Promise.resolve(),
-      new Promise((r) => setTimeout(r, 350))
-    ]).then(() => requestAnimationFrame(_reveal));
+      new Promise((r) => setTimeout(r, 1200))
+    ]).then(() => requestAnimationFrame(() => requestAnimationFrame(_reveal)));
   </script>
   <style>
     :root {
@@ -1852,6 +1852,552 @@
     .thinking-dots i:nth-child(2) { animation-delay: 0.16s; }
     .thinking-dots i:nth-child(3) { animation-delay: 0.32s; }
 
+    /* ── Soft, Eye-Friendly Pixel Themes (CREAM / AMOLED / LATTE / DUSK / SAGE) ── */
+    :root[data-theme="amoled"] {
+      --bg: #000000;
+      --bg-dot: #17171c;
+      --sidebar-bg: #060608;
+      --card: #0e0e12;
+      --ink: #e8e6e1;
+      --muted: #8c8984;
+      --sky: #7da6b8;
+      --mint: #7eb09b;
+      --yellow: #c8b67b;
+      --coral: #c48484;
+      --lilac: #9f96bf;
+      --peach: #c49b7c;
+      --b: 3px solid #2c2c34;
+      --sh: 4px 4px 0 #1c1c22;
+      --sh-sm: 2px 2px 0 #1c1c22;
+      --sh-lg: 6px 6px 0 #1c1c22;
+    }
+    :root[data-theme="amoled"] body {
+      background-image:
+        radial-gradient(#17171d 1.2px, transparent 1.2px),
+        radial-gradient(#0f0f14 1.2px, transparent 1.2px);
+    }
+    :root[data-theme="amoled"] .topbar-right,
+    :root[data-theme="amoled"] .hw-table th,
+    :root[data-theme="amoled"] .hw-empty,
+    :root[data-theme="amoled"] .mt-tip,
+    :root[data-theme="amoled"] .load-bar-wrap {
+      background: #09090d;
+      color: var(--ink);
+    }
+    :root[data-theme="amoled"] .hw-bar-track { background: #000; }
+    :root[data-theme="amoled"] .hw-table tbody tr:hover { background: #14141a; }
+    :root[data-theme="amoled"] .msg.user .bubble { background: #16232d; color: #e8e6e1; }
+    :root[data-theme="dusk"] .msg.user .bubble { background: #263445; color: #e9e4dc; }
+    :root[data-theme="amoled"] .btn-primary,
+    :root[data-theme="amoled"] .btn-mint,
+    :root[data-theme="amoled"] .btn-coral,
+    :root[data-theme="amoled"] .btn-yellow,
+    :root[data-theme="amoled"] .btn-lilac,
+    :root[data-theme="amoled"] .btn-peach,
+    :root[data-theme="amoled"] .avatar,
+    :root[data-theme="amoled"] .meta-pill,
+    :root[data-theme="amoled"] .hw-pill,
+    :root[data-theme="amoled"] .status-badge.online,
+    :root[data-theme="amoled"] .status-badge.starting,
+    :root[data-theme="amoled"] .status-badge.error,
+    :root[data-theme="amoled"] .hw-head,
+    :root[data-theme="amoled"] .set-group-title,
+    :root[data-theme="amoled"] .hw-section-title,
+    :root[data-theme="amoled"] .toggle-pill:has(input:checked),
+    :root[data-theme="amoled"] .theme-btn.active,
+    :root[data-theme="dusk"] .btn-primary,
+    :root[data-theme="dusk"] .btn-mint,
+    :root[data-theme="dusk"] .btn-coral,
+    :root[data-theme="dusk"] .btn-yellow,
+    :root[data-theme="dusk"] .btn-lilac,
+    :root[data-theme="dusk"] .btn-peach,
+    :root[data-theme="dusk"] .avatar,
+    :root[data-theme="dusk"] .meta-pill,
+    :root[data-theme="dusk"] .hw-pill,
+    :root[data-theme="dusk"] .status-badge.online,
+    :root[data-theme="dusk"] .status-badge.starting,
+    :root[data-theme="dusk"] .status-badge.error,
+    :root[data-theme="dusk"] .hw-head,
+    :root[data-theme="dusk"] .set-group-title,
+    :root[data-theme="dusk"] .hw-section-title,
+    :root[data-theme="dusk"] .toggle-pill:has(input:checked),
+    :root[data-theme="dusk"] .theme-btn.active {
+      color: #14161c !important;
+    }
+
+    /* LATTE: warm oat & espresso */
+    :root[data-theme="latte"] {
+      --bg: #f6eee3;
+      --bg-dot: #e2d4c2;
+      --sidebar-bg: #efe3d4;
+      --card: #fcf8f2;
+      --ink: #342820;
+      --muted: #786658;
+      --sky: #9ec0cf;
+      --mint: #a3c9a8;
+      --yellow: #ebd28f;
+      --coral: #dfa19a;
+      --lilac: #c9bedb;
+      --peach: #ecc19c;
+      --b: 3px solid #342820;
+      --sh: 4px 4px 0 #342820;
+      --sh-sm: 2px 2px 0 #342820;
+      --sh-lg: 6px 6px 0 #342820;
+    }
+    :root[data-theme="latte"] .topbar-right,
+    :root[data-theme="latte"] .hw-table th,
+    :root[data-theme="latte"] .mt-tip {
+      background: #f3e9dc;
+      color: var(--ink);
+    }
+
+    /* DUSK: velvety soft midnight indigo */
+    :root[data-theme="dusk"] {
+      --bg: #181822;
+      --bg-dot: #262635;
+      --sidebar-bg: #1d1d29;
+      --card: #242433;
+      --ink: #e9e4dc;
+      --muted: #9e9aa8;
+      --sky: #85a7c2;
+      --mint: #89b59e;
+      --yellow: #d1bc84;
+      --coral: #c98f93;
+      --lilac: #a79bc4;
+      --peach: #cca286;
+      --b: 3px solid #3a3a4d;
+      --sh: 4px 4px 0 #101018;
+      --sh-sm: 2px 2px 0 #101018;
+      --sh-lg: 6px 6px 0 #101018;
+    }
+    :root[data-theme="dusk"] body {
+      background-image:
+        radial-gradient(#262636 1.4px, transparent 1.4px),
+        radial-gradient(#1f1f2c 1.4px, transparent 1.4px);
+    }
+    :root[data-theme="dusk"] .topbar-right,
+    :root[data-theme="dusk"] .hw-table th,
+    :root[data-theme="dusk"] .hw-empty,
+    :root[data-theme="dusk"] .mt-tip,
+    :root[data-theme="dusk"] .load-bar-wrap {
+      background: #1d1d29;
+      color: var(--ink);
+    }
+    :root[data-theme="dusk"] .hw-bar-track { background: #14141d; }
+    :root[data-theme="dusk"] .hw-table tbody tr:hover { background: #2c2c3e; }
+
+    /* SAGE: calm soft linen-green paper */
+    :root[data-theme="sage"] {
+      --bg: #edf2eb;
+      --bg-dot: #d3ddd0;
+      --sidebar-bg: #e2e9df;
+      --card: #f8fbf7;
+      --ink: #1f2d24;
+      --muted: #5d6f62;
+      --sky: #9dc2c7;
+      --mint: #9ec9a6;
+      --yellow: #e4d898;
+      --coral: #dca49e;
+      --lilac: #c2bfd6;
+      --peach: #e5c3a6;
+      --b: 3px solid #1f2d24;
+      --sh: 4px 4px 0 #1f2d24;
+      --sh-sm: 2px 2px 0 #1f2d24;
+      --sh-lg: 6px 6px 0 #1f2d24;
+    }
+    :root[data-theme="sage"] .topbar-right,
+    :root[data-theme="sage"] .hw-table th,
+    :root[data-theme="sage"] .mt-tip {
+      background: #e6ede3;
+      color: var(--ink);
+    }
+
+    /* Settings Modal */
+    .set-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .set-group {
+      background: var(--card);
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      overflow: hidden;
+    }
+    .set-group-title {
+      padding: 8px 12px;
+      background: var(--lilac);
+      border-bottom: 2px solid var(--ink);
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .set-group-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .set-themes {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .set-themes { grid-template-columns: repeat(2, 1fr); }
+    }
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+    }
+    .set-row-label b {
+      display: block;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+    }
+    .set-row-label small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .sidebar-foot { display: none !important; }
+    .theme-btn {
+      padding: 7px 6px !important;
+      font-size: 9px !important;
+    }
+
+    /* Optional subtle CRT scanline overlay */
+    body.scanlines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.06) 0px,
+        rgba(0, 0, 0, 0.06) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Balanced 5-column single row for Hardware Scanner cards */
+    .hw-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    @media (max-width: 820px) {
+      .hw-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+    }
+
+    /* Sidebar chat search */
+    .chat-search {
+      width: 100%;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      padding: 7px 9px;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--sh-sm);
+      outline: none;
+    }
+    .chat-search:focus {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    /* Theme switcher row */
+    .theme-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .theme-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 4px 2px;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .theme-btn.active {
+      background: var(--yellow);
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    /* Message meta bar (model pill + speed + Copy / Retry) */
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1.5px dashed rgba(30, 30, 30, 0.2);
+      font-family: 'Silkscreen', monospace;
+      font-size: 8.5px;
+      color: var(--muted);
+    }
+    :root[data-theme="crt"] .msg-meta { border-top-color: rgba(232, 237, 245, 0.2); }
+    .meta-pill {
+      padding: 1px 5px;
+      border: 1.5px solid var(--ink);
+      background: var(--lilac);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .meta-pill.speed { background: var(--mint); }
+    .meta-actions {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 4px;
+      opacity: 0.72;
+      transition: opacity 0.12s ease;
+    }
+    .msg:hover .meta-actions { opacity: 1; }
+    .meta-act-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .meta-act-btn:hover { background: var(--yellow); }
+
+    /* Click-to-zoom image lightbox */
+    .bubble img.preview { cursor: zoom-in; }
+    .img-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 400;
+      cursor: zoom-out;
+    }
+    .img-lightbox.open { display: flex; animation: popIn 0.16s ease both; }
+    .img-lightbox img {
+      max-width: min(92vw, 1100px);
+      max-height: 90vh;
+      border: 4px solid #fffdf8;
+      box-shadow: 8px 8px 0 #1e1e1e;
+      background: #000;
+    }
+
+    /* Unified Model Dropdown + Vision checkbox attached on the left */
+    .model-group {
+      display: inline-flex;
+      align-items: stretch;
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      background: var(--card);
+    }
+    .model-group .toggle-pill {
+      border: none !important;
+      border-right: 2px solid var(--ink) !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      padding: 0 10px !important;
+      height: auto !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .model-group .dropdown-btn {
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    /* ── Agent Mode Full-App Cinematic Morph (body.agent-active) ── */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      background-image:
+        linear-gradient(rgba(16, 185, 129, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.agent-active::before {
+      opacity: 1;
+    }
+    @keyframes agentSweep {
+      0% { transform: translateY(-100%); opacity: 0.7; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    .agent-sweep {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 120px;
+      pointer-events: none;
+      z-index: 350;
+      background: linear-gradient(180deg, transparent 0%, rgba(16, 185, 129, 0.28) 50%, rgba(147, 242, 182, 0.55) 95%, transparent 100%);
+      animation: agentSweep 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .topbar, .composer-wrap, .brand-icon, .mode-switch, .msg.assistant .avatar {
+      transition:
+        border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.32s ease;
+    }
+    .app { position: relative; z-index: 1; }
+    body.agent-active .topbar {
+      border-bottom: 3px solid var(--mint) !important;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    body.agent-active .brand-icon {
+      background: var(--mint) !important;
+      color: #14161c !important;
+    }
+    body.agent-active .msg.assistant .avatar {
+      background: var(--mint) !important;
+      color: #14161c !important;
+    }
+    body.agent-active .composer-wrap {
+      border-top: 3px solid var(--mint) !important;
+    }
+    body.agent-active .composer textarea:focus {
+      box-shadow: 4px 4px 0 var(--mint) !important;
+    }
+    body.agent-active .mode-switch {
+      box-shadow: 2px 2px 0 var(--mint), 4px 4px 0 var(--ink);
+    }
+    .utility-dock {
+      position: fixed;
+      right: 18px;
+      bottom: 92px;
+      display: flex;
+      gap: 8px;
+      z-index: 80;
+    }
+    .agent-bar { display: none !important; }
+
+    /* Agent Mode Toggle & Workspace Bar */
+    .mode-switch {
+      display: inline-flex;
+      border: var(--b);
+      box-shadow: var(--sh-sm);
+      background: var(--card);
+      overflow: hidden;
+      height: 38px;
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      padding: 0 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .mode-btn.active {
+      background: var(--yellow);
+      color: #14161c !important;
+    }
+    .mode-btn.active.agent {
+      background: var(--mint);
+      color: #14161c !important;
+    }
+    .agent-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border: 2px solid var(--ink);
+      background: var(--sidebar-bg);
+      box-shadow: var(--sh-sm);
+      font-size: 10.5px;
+    }
+    .agent-bar.visible { display: flex; }
+    .agent-bar label {
+      font-family: 'Silkscreen', monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .agent-bar input {
+      flex: 1;
+      font-family: 'Space Mono', monospace;
+      font-size: 10.5px;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      padding: 4px 8px;
+    }
+    .tool-card {
+      margin: 8px 0;
+      border: 2px solid var(--ink);
+      background: var(--sidebar-bg);
+      box-shadow: var(--sh-sm);
+      font-size: 10.5px;
+      overflow: hidden;
+    }
+    .tool-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 9px;
+      background: var(--yellow);
+      color: #14161c;
+      border-bottom: 2px solid var(--ink);
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .tool-card-body {
+      padding: 7px 9px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+    }
+    .tool-card-actions {
+      display: flex;
+      gap: 6px;
+      padding: 6px 9px;
+      border-top: 2px dashed var(--ink);
+      justify-content: flex-end;
+    }
+
+    /* Prevent button/pill layout shift during initial paint */
+    .btn, .toggle-pill, .status-badge, .mode-btn {
+      flex-shrink: 0;
+    }
+    .utility-dock .btn {
+      min-height: 36px;
+    }
+    .topbar-left, .topbar-right {
+      flex-shrink: 0;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1873,11 +2419,7 @@
         <button class="btn btn-icon btn-peach" id="collapseBtn" title="Collapse sidebar">«</button>
       </div>
       <button class="btn btn-primary" id="newChatBtn">+ New Chat</button>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-lilac" id="exportChatsBtn" style="flex:1;padding:6px 8px;font-size:9.5px;" title="Export chats as JSON">↓ Export</button>
-        <button class="btn btn-peach" id="importChatsBtn" style="flex:1;padding:6px 8px;font-size:9.5px;" title="Import chats JSON">↑ Import</button>
-        <input type="file" id="importChatsInput" accept="application/json" hidden />
-      </div>
+      <input type="text" class="chat-search" id="chatSearchInput" placeholder="Search chats..." />
       <div class="chat-list" id="chatList"></div>
       <div class="sidebar-foot">
         <div class="specs-card" id="specsCard">
@@ -1900,26 +2442,27 @@
       <header class="topbar">
         <div class="topbar-left">
           <button class="btn btn-icon btn-peach" id="expandBtn" title="Toggle sidebar" style="display:none;">»</button>
-          <div class="dropdown" id="modelDropdown">
-            <button type="button" class="dropdown-btn" id="dropdownBtn">
-              <span class="dropdown-label" id="dropdownLabel">Loading models...</span>
-              <span class="dropdown-arrow">▼</span>
-            </button>
-            <div class="dropdown-menu" id="dropdownMenu"></div>
+          <div class="model-group">
+            <label class="toggle-pill" id="visionPill" title="Load mmproj vision projector (uses extra VRAM)">
+              <input type="checkbox" id="visionToggle" />
+              <span class="pixel-check"></span>
+              <span>Vision</span>
+            </label>
+            <div class="dropdown" id="modelDropdown">
+              <button type="button" class="dropdown-btn" id="dropdownBtn">
+                <span class="dropdown-label" id="dropdownLabel">Loading models...</span>
+                <span class="dropdown-arrow">▼</span>
+              </button>
+              <div class="dropdown-menu" id="dropdownMenu"></div>
+            </div>
           </div>
-          <label class="toggle-pill" title="Load mmproj vision projector (uses extra VRAM)">
-            <input type="checkbox" id="visionToggle" />
-            <span class="pixel-check"></span>
-            <span>Vision</span>
-          </label>
-          <label class="toggle-pill" title="4-bit NF4 quantization for .safetensors models (requires bitsandbytes)">
+          <label class="toggle-pill" id="fourBitPill" title="4-bit NF4 quantization for .safetensors models (requires bitsandbytes)">
             <input type="checkbox" id="fourBitToggle" />
             <span class="pixel-check"></span>
             <span>4-bit</span>
           </label>
           <button class="btn btn-mint" id="loadBtn">Load</button>
           <button class="btn btn-coral" id="stopBtn" title="Unload model to free VRAM">Stop</button>
-          <button class="btn btn-yellow" id="hwBtn" title="Scan Hardware & Docker (manual refresh)">⚙ HW</button>
         </div>
         <div class="topbar-right">
           <div class="status-badge" id="statusBadge">
@@ -1951,12 +2494,20 @@
 
       <div class="composer-wrap">
         <div class="composer-inner">
+          <div class="agent-bar" id="agentBar">
+            <label for="agentWorkspace">WORKSPACE</label>
+            <input type="text" id="agentWorkspace" placeholder="/path/to/repo" />
+          </div>
           <div class="attached-preview" id="attachedPreview">
             <img id="attachedImg" alt="attachment" />
             <span id="attachedName"></span>
             <button class="btn btn-coral" id="clearImgBtn" style="padding:3px 7px;font-size:10px;">x</button>
           </div>
           <div class="composer">
+            <div class="mode-switch" title="Switch between normal Chat and Agent Mode">
+              <button type="button" class="mode-btn active" id="modeChatBtn">CHAT</button>
+              <button type="button" class="mode-btn" id="modeAgentBtn">AGENT</button>
+            </div>
             <input type="file" id="imageInput" accept="image/*" hidden />
             <button class="btn btn-yellow" id="attachBtn" title="Attach image (enable Vision)">IMG</button>
             <textarea id="promptInput" rows="1"
@@ -1968,14 +2519,115 @@
     </main>
   </div>
 
+  <!-- Floating Utility Dock (System Overview + Settings) -->
+  <div class="utility-dock">
+    <button type="button" class="btn btn-yellow" id="hwBtn" title="System Overview">System Overview</button>
+    <button type="button" class="btn btn-lilac" id="settingsBtn" title="Settings">Settings</button>
+  </div>
+
+  <!-- Click-to-zoom Image Lightbox -->
+  <div class="img-lightbox" id="imgLightbox"><img id="imgLightboxImg" alt="zoomed preview" /></div>
+
   <!-- Smart Model Hover Tooltip -->
   <div class="model-tooltip" id="modelTooltip"></div>
+
+  <!-- PixelChat Settings Modal -->
+  <div class="hw-backdrop" id="setBackdrop">
+    <div class="hw-modal" role="dialog" aria-label="PixelChat Settings" style="width:min(640px,100%);">
+      <div class="hw-head" style="background:var(--lilac);">
+        <span>⚙ SETTINGS</span>
+        <div class="hw-head-actions">
+          <button type="button" class="btn btn-coral" id="setCloseBtn" style="padding:5px 10px;font-size:10px;">X</button>
+        </div>
+      </div>
+      <div class="hw-body">
+        <div class="set-list">
+          <div class="set-group">
+            <div class="set-group-title">THEME PALETTE</div>
+            <div class="set-group-body">
+              <div class="set-themes">
+                <button type="button" class="theme-btn" data-theme="cream">CREAM</button>
+                <button type="button" class="theme-btn" data-theme="amoled">AMOLED</button>
+                <button type="button" class="theme-btn" data-theme="latte">LATTE</button>
+                <button type="button" class="theme-btn" data-theme="dusk">DUSK</button>
+                <button type="button" class="theme-btn" data-theme="sage">SAGE</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-group-title">DISPLAY & EFFECTS</div>
+            <div class="set-group-body">
+              <div class="set-row">
+                <div class="set-row-label">
+                  <b>CRT SCANLINES</b>
+                  <small>Subtle retro horizontal monitor lines</small>
+                </div>
+                <button type="button" class="theme-btn" id="scanToggleBtn" style="min-width:78px;">OFF</button>
+              </div>
+              <div class="set-row">
+                <div class="set-row-label">
+                  <b>THINKING MODE</b>
+                  <small>Enable reasoning on Qwen3.5 (slower, better for hard math/code)</small>
+                </div>
+                <button type="button" class="theme-btn" id="thinkToggleBtn" style="min-width:78px;">OFF</button>
+              </div>
+              <div class="set-row">
+                <div class="set-row-label">
+                  <b>SIDEBAR</b>
+                  <small>Collapse or expand the chat history panel</small>
+                </div>
+                <button type="button" class="btn btn-peach" id="setSidebarBtn" style="padding:5px 10px;font-size:9px;">TOGGLE</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-group-title">GENERATION DEFAULTS</div>
+            <div class="set-group-body">
+              <div class="set-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                <div class="set-row-label">
+                  <b>SYSTEM PROMPT</b>
+                  <small>Leave blank for PixelChat's concise default</small>
+                </div>
+                <textarea id="setSysPrompt" rows="2" placeholder="Be concise, direct, and stay on topic..." style="width:100%;font-family:'Space Mono',monospace;font-size:10.5px;padding:6px 8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);resize:vertical;"></textarea>
+              </div>
+              <div class="set-row">
+                <div class="set-row-label">
+                  <b>TEMPERATURE</b>
+                  <small id="setTempVal">0.35</small>
+                </div>
+                <input type="range" id="setTemp" min="0" max="1.2" step="0.05" value="0.35" style="width:140px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-group-title">CHAT HISTORY DATA</div>
+            <div class="set-group-body">
+              <div class="set-row">
+                <div class="set-row-label">
+                  <b>BACKUP / RESTORE</b>
+                  <small>Export or import all local chats as JSON</small>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-mint" id="exportChatsBtn" style="padding:5px 10px;font-size:9px;">↓ EXPORT</button>
+                  <button type="button" class="btn btn-yellow" id="importChatsBtn" style="padding:5px 10px;font-size:9px;">↑ IMPORT</button>
+                  <input type="file" id="importChatsInput" accept="application/json" hidden />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Hardware & Docker Scanner Modal (manual refresh only) -->
   <div class="hw-backdrop" id="hwBackdrop">
     <div class="hw-modal" role="dialog" aria-label="Hardware and Docker Scanner">
       <div class="hw-head">
-        <span>⚙ HARDWARE & DOCKER SCANNER</span>
+        <span>⚙ SYSTEM OVERVIEW</span>
         <div class="hw-head-actions">
           <span class="hw-pill running" id="hwLiveBadge">● LIVE</span>
           <span class="hw-meta" id="hwStamp">Connecting...</span>
@@ -2074,7 +2726,9 @@
         sendBtn.textContent = 'Send ↵';
         sendBtn.className = 'btn btn-primary';
         promptInput.placeholder = ready
-          ? 'Ask your local model anything... (Enter to send)'
+          ? (agentMode
+              ? 'Give me a task or paste a folder path… (Enter to send)'
+              : 'Ask your local model anything... (Enter to send)')
           : (lastStatus === 'starting'
             ? 'Model is loading... hang tight! ★'
             : 'Load a model first to start chatting! ★');
@@ -2101,6 +2755,14 @@
     };
     document.addEventListener('click', () => modelDropdown.classList.remove('open'));
 
+    function updateSmartToggles(model) {
+      const vp = $('visionPill');
+      const fp = $('fourBitPill');
+      if (vp) vp.style.display = (model && model.has_vision) ? '' : 'none';
+      if (fp) fp.style.display = (model && model.format === 'safetensors') ? '' : 'none';
+      if (model && !model.has_vision) visionToggle.checked = false;
+    }
+
     function renderDropdown() {
       dropdownMenu.innerHTML = '';
       if (models.length === 0) {
@@ -2116,6 +2778,7 @@
       }
       const active = models.find((m) => m.id === selectedModelId);
       dropdownLabel.textContent = active ? active.name : 'Select model';
+      updateSmartToggles(active);
 
       const modelTooltip = $('modelTooltip');
       for (const m of models) {
@@ -2211,7 +2874,9 @@
 
     function renderChatList() {
       chatListEl.innerHTML = '';
-      for (const chat of chats) {
+      const q = ($('chatSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = q ? chats.filter((c) => (c.title || '').toLowerCase().includes(q) || (c.messages || []).some((m) => (m.text || '').toLowerCase().includes(q))) : chats;
+      for (const chat of filtered) {
         const div = document.createElement('div');
         div.className = 'chat-item' + (chat.id === currentChatId ? ' active' : '');
         const title = document.createElement('span');
@@ -2299,13 +2964,45 @@
     }
 
     function renderMarkdown(text, streaming = false) {
-      const parts = text.split(/(```[\s\S]*?```)/g);
+      // Hide raw <tool>...</tool> XML payloads in Agent Mode — they render as clean pixel action cards instead
+      const cleaned = text.replace(/<tool>[\s\S]*?<\/tool>/g, '').replace(/<tool>[\s\S]*$/, '').trim();
+      const parts = cleaned.split(/(```[\s\S]*?```)/g);
       const html = parts.map((part) => {
         if (part.startsWith('```') && part.endsWith('```')) {
           const inner = part.slice(3, -3).replace(/^[a-zA-Z0-9_-]*\n/, '');
           return `<div class="code-wrap"><button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1200)">Copy</button><pre><code>${escapeHtml(inner)}</code></pre></div>`;
         }
+        function formatMath(raw) {
+          let m = raw.trim();
+          const syms = {
+            '\\pm': '±', '\\mp': '∓', '\\times': '×', '\\div': '÷', '\\cdot': '·',
+            '\\leq': '≤', '\\le': '≤', '\\geq': '≥', '\\ge': '≥', '\\neq': '≠', '\\ne': '≠',
+            '\\approx': '≈', '\\infty': '∞', '\\pi': 'π', '\\alpha': 'α', '\\beta': 'β',
+            '\\gamma': 'γ', '\\delta': 'δ', '\\theta': 'θ', '\\lambda': 'λ', '\\sigma': 'σ',
+            '\\sum': '∑', '\\prod': '∏', '\\int': '∫', '\\rightarrow': '→', '\\to': '→',
+            '\\leftarrow': '←', '\\Rightarrow': '⇒', '\\deg': '°',
+          };
+          for (const [k, v] of Object.entries(syms)) {
+            m = m.split(k).join(v);
+          }
+          // \sqrt{...}
+          m = m.replace(/\\sqrt\{([^{}]+)\}/g, '√<span style="text-decoration:overline;">$1</span>');
+          // \frac{a}{b} (handles nested already-converted sqrt spans)
+          m = m.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,
+            '<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15;font-size:0.92em;"><span style="border-bottom:1.5px solid currentColor;padding:0 3px;">$1</span><span style="padding:0 3px;">$2</span></span>');
+          // Superscripts: ^{...} and ^x
+          m = m.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+          m = m.replace(/\^([a-zA-Z0-9+\-]+)/g, '<sup>$1</sup>');
+          // Subscripts: _{...} and _x
+          m = m.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+          m = m.replace(/_([a-zA-Z0-9]+)/g, '<sub>$1</sub>');
+          return m;
+        }
         let h = escapeHtml(part);
+        h = h.replace(/\$\$([\s\S]*?)\$\$/g, (_, expr) =>
+          `<div style="display:block;text-align:center;margin:8px 0;padding:8px 12px;background:var(--lilac);color:#14161c;border:2px solid var(--ink);font-size:1.05em;">${formatMath(expr)}</div>`);
+        h = h.replace(/\$([^$\n]+)\$/g, (_, expr) =>
+          `<span style="background:var(--lilac);color:#14161c;padding:0 5px;border:1.5px solid var(--ink);font-size:0.98em;">${formatMath(expr)}</span>`);
         h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
         h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         h = h.replace(/\n/g, '<br/>');
@@ -2322,16 +3019,43 @@
       const chat = getCurrentChat();
       messagesEl.innerHTML = '';
       if (!chat || chat.messages.length === 0) {
+        const hr = new Date().getHours();
+        let greet = 'Good evening';
+        let icon = '☾';
+        if (hr >= 5 && hr < 12) { greet = 'Good morning'; icon = '☀'; }
+        else if (hr >= 12 && hr < 17) { greet = 'Good afternoon'; icon = '✦'; }
+        else if (hr >= 22 || hr < 5) { greet = 'Late night mode'; icon = '★'; }
+
+        const FUN_LINES = [
+          'Your GPU is warmed up and ready to gossip.',
+          'No cloud servers were harmed in the making of this chat.',
+          'Zero subscriptions. 100% questionable ideas.',
+          'Insert prompt to continue…',
+          'All your pixels belong to you.',
+          'Running completely offline — nobody is watching.',
+          'Ready when you are, Player 1.'
+        ];
+        if (!window._welcomeLine) {
+          window._welcomeLine = FUN_LINES[Math.floor(Math.random() * FUN_LINES.length)];
+        }
+        if (agentMode) {
+          const ws = localStorage.getItem('pixelchat_workspace') || '';
+          const wsName = ws ? ws.split('/').filter(Boolean).pop() : '';
+          messagesEl.innerHTML = `
+            <div class="empty-state" style="border-color:var(--mint);">
+              <div class="hero-star" style="background:var(--mint);color:#14161c;">&gt;_</div>
+              <h1>Agent Online, Operator.</h1>
+              <p>${wsName
+                ? `Locked onto <strong>${hwEsc(wsName)}</strong> — paste a new path anytime to switch.`
+                : 'Paste a folder path in chat anytime to lock onto a repo.'}</p>
+            </div>`;
+          return;
+        }
         messagesEl.innerHTML = `
           <div class="empty-state">
-            <div class="hero-star">★</div>
-            <h1>Hello, Player 1!</h1>
-            <p>Pick a model from the top bar, hit <strong>Load</strong>, and start chatting completely offline on your laptop.</p>
-            <div class="chips">
-              <button class="btn btn-yellow" onclick="quickPrompt('Write a clean Python script that organizes files by extension.')">Python script</button>
-              <button class="btn btn-mint" onclick="quickPrompt('Explain how attention works in transformers in simple terms.')">Explain AI</button>
-              <button class="btn btn-lilac" onclick="quickPrompt('Give me 3 fun project ideas using local LLMs.')">Project ideas</button>
-            </div>
+            <div class="hero-star">${icon}</div>
+            <h1>${greet}, Player 1!</h1>
+            <p>${window._welcomeLine}</p>
           </div>`;
         return;
       }
@@ -2341,19 +3065,107 @@
         row.className = 'msg ' + m.role;
         const avatar = document.createElement('div');
         avatar.className = 'avatar';
-        avatar.textContent = m.role === 'user' ? 'U' : 'AI';
+        avatar.textContent = m.role === 'user' ? 'U' : (agentMode ? '>_' : 'AI');
         const bubble = document.createElement('div');
         bubble.className = 'bubble';
         if (m.image) {
           const img = document.createElement('img');
           img.src = m.image;
           img.className = 'preview';
+          img.title = 'Click to zoom';
+          img.onclick = () => {
+            $('imgLightboxImg').src = m.image;
+            $('imgLightbox').classList.add('open');
+          };
           bubble.appendChild(img);
         }
-        const content = document.createElement('div');
         const isLastStreaming = isStreaming && idx === chat.messages.length - 1 && m.role === 'assistant';
+        if (m.reasoning) {
+          const det = document.createElement('details');
+          det.style.cssText = 'margin-bottom:8px;padding:6px 9px;border:2px dashed var(--ink);background:var(--sidebar-bg);font-size:10px;opacity:0.9;';
+          const sum = document.createElement('summary');
+          sum.style.cssText = 'cursor:pointer;font-family:Silkscreen,monospace;font-size:9px;font-weight:700;';
+          sum.textContent = isLastStreaming && !m.text ? '✦ THINKING...' : '✦ REASONING';
+          const pre = document.createElement('div');
+          pre.style.cssText = 'margin-top:6px;white-space:pre-wrap;line-height:1.4;max-height:180px;overflow-y:auto;';
+          pre.textContent = m.reasoning;
+          det.append(sum, pre);
+          if (isLastStreaming && !m.text) det.open = true;
+          bubble.appendChild(det);
+        }
+        const content = document.createElement('div');
+        content.className = 'msg-content';
         content.innerHTML = renderMarkdown(m.text || '', isLastStreaming);
         bubble.appendChild(content);
+
+        if (m.actions && m.actions.length) {
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'msg-actions';
+          for (const act of m.actions) {
+            const card = document.createElement('div');
+            card.className = 'tool-card';
+            const head = document.createElement('div');
+            head.className = 'tool-card-head';
+            head.style.background = act.ok ? 'var(--mint)' : 'var(--coral)';
+            head.innerHTML = `<span>${act.ok ? '✓' : '✗'} ${hwEsc(act.tool.toUpperCase())} · ${hwEsc(act.target || '')}</span><span>${act.ok ? 'DONE' : 'ERROR'}</span>`;
+            card.appendChild(head);
+            if (act.detail) {
+              const body = document.createElement('div');
+              body.className = 'tool-card-body';
+              body.textContent = act.detail;
+              card.appendChild(body);
+            }
+            actionsWrap.appendChild(card);
+          }
+          bubble.appendChild(actionsWrap);
+        }
+
+        if (m.role === 'assistant' && !isLastStreaming && m.text) {
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          if (m.model) {
+            const mp = document.createElement('span');
+            mp.className = 'meta-pill';
+            mp.textContent = m.model.replace(/^\d+\s*-\s*/, '').slice(0, 26);
+            meta.appendChild(mp);
+          }
+          if (m.elapsedSec) {
+            const sp = document.createElement('span');
+            sp.className = 'meta-pill speed';
+            sp.textContent = m.tokPerSec ? `${m.elapsedSec}s · ~${m.tokPerSec} tok/s` : `${m.elapsedSec}s`;
+            meta.appendChild(sp);
+          }
+          const acts = document.createElement('div');
+          acts.className = 'meta-actions';
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'meta-act-btn';
+          copyBtn.textContent = 'COPY';
+          copyBtn.onclick = () => {
+            navigator.clipboard.writeText(m.text || '');
+            copyBtn.textContent = 'OK!';
+            setTimeout(() => copyBtn.textContent = 'COPY', 1100);
+          };
+          acts.appendChild(copyBtn);
+          if (idx === chat.messages.length - 1 && idx > 0 && chat.messages[idx - 1].role === 'user') {
+            const retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'meta-act-btn';
+            retryBtn.textContent = 'RETRY';
+            retryBtn.onclick = () => {
+              const prevUser = chat.messages[idx - 1];
+              chat.messages.pop();
+              chat.messages.pop();
+              saveChats();
+              promptInput.value = prevUser.text || '';
+              if (prevUser.image) pendingImage = { dataUrl: prevUser.image, name: 'retry.png' };
+              sendMessage();
+            };
+            acts.appendChild(retryBtn);
+          }
+          meta.appendChild(acts);
+          bubble.appendChild(meta);
+        }
         row.append(avatar, bubble);
         messagesEl.appendChild(row);
       });
@@ -2528,12 +3340,27 @@
       const text = promptInput.value.trim();
       if (!text && !pendingImage) return;
 
+      // Detect active workspace path: current message first, then fallback to earlier user messages in this chat
+      let activeWorkspace = (localStorage.getItem('pixelchat_workspace') || '').trim();
+      if (agentMode) {
+        const linePath = text.split('\n').map((l) => l.trim()).find((l) => /^(?:~\/|\/)/.test(l));
+        const pathMatch = linePath || (text.match(/(?:^|\s)((?:~\/|\/)[A-Za-z0-9._\-\/]+)/) || [])[1];
+        if (pathMatch) {
+          activeWorkspace = pathMatch.trim();
+          localStorage.setItem('pixelchat_workspace', activeWorkspace);
+          const shortName = activeWorkspace.split('/').filter(Boolean).pop() || activeWorkspace;
+          showToast(`>_ Workspace locked: ${shortName}`);
+        }
+      }
+
       let chat = getCurrentChat();
       if (!chat) { createChat(); chat = getCurrentChat(); }
       if (chat.messages.length === 0) chat.title = (text || 'Image chat').slice(0, 32);
 
+      const activeModelObj = models.find((m) => m.id === selectedModelId);
+      const genStartMs = Date.now();
       chat.messages.push({ role: 'user', text, image: pendingImage?.dataUrl || null });
-      const assistantMsg = { role: 'assistant', text: '' };
+      const assistantMsg = { role: 'assistant', text: '', reasoning: '', actions: [], model: activeModelObj?.name || '' };
       chat.messages.push(assistantMsg);
       isStreaming = true;
       saveChats();
@@ -2589,10 +3416,39 @@
 
       try {
         activeAbort = new AbortController();
+        const enableThinking = localStorage.getItem('pixelchat_thinking') === '1';
+        const customSys = (localStorage.getItem('pixelchat_sys_prompt') || '').trim();
+        const tempVal = parseFloat(localStorage.getItem('pixelchat_temp') || '0.35');
+        const activeWs = (localStorage.getItem('pixelchat_workspace') || '').trim();
+        const agentSys = agentMode
+          ? `You are PixelAgent, an autonomous local coding agent. Active workspace directory: "${activeWs || '.'}".
+RULES:
+1. NEVER print code blocks or repeat file contents in your chat reply.
+2. Put all code strictly inside <tool>...</tool> tags (one JSON object per tag).
+3. After emitting the <tool> tags, write only a brief 1-2 sentence summary of what you changed.
+4. Always prefer write_file with the FULL updated file content instead of edit_file (avoids target mismatch errors).
+Available tools:
+- list_files: {"path":"."}
+- read_file: {"path":"file.py","start_line":1,"end_line":200}
+- write_file: {"path":"path/to/file","content":"FULL FILE CONTENT"}
+- edit_file: {"path":"path/to/file","target":"exact existing text","replacement":"new text"}
+- search_text: {"query":"search term"}
+- run_command: {"command":"shell command"}`
+          : '';
+        const outMsgs = agentSys
+          ? [{ role: 'system', content: agentSys }, ...apiMessages.filter((m) => m.role !== 'system')]
+          : (customSys && (!apiMessages.length || apiMessages[0].role !== 'system')
+              ? [{ role: 'system', content: customSys }, ...apiMessages]
+              : apiMessages);
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: apiMessages, stream: true }),
+          body: JSON.stringify({
+            messages: outMsgs,
+            stream: true,
+            temperature: isNaN(tempVal) ? 0.35 : tempVal,
+            chat_template_kwargs: { enable_thinking: enableThinking },
+          }),
           signal: activeAbort.signal,
         });
         if (!res.ok) {
@@ -2634,6 +3490,121 @@
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
+        const executedKeys = new Set();
+        const FILE_EXT = '(?:html|htm|css|scss|js|mjs|ts|tsx|jsx|py|json|md|txt|sh|bash|yaml|yml|toml|sql|xml|svg|c|cpp|h|rs|go|java)';
+        const fnameRe = new RegExp(`([A-Za-z0-9_.\\-/]+\\.${FILE_EXT})\\b`, 'i');
+
+        async function runToolCall(tool, args, dedupeKey) {
+          if (executedKeys.has(dedupeKey)) return;
+          executedKeys.add(dedupeKey);
+          const target = args?.path || args?.command || args?.query || '';
+          const ws = (activeWorkspace || localStorage.getItem('pixelchat_workspace') || '').trim();
+          try {
+            const tr = await fetch('/api/agent/tool', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ tool, args: args || {}, workspace: ws }),
+            });
+            const tout = await tr.json();
+            if (tr.ok && tout.ok) {
+              assistantMsg.actions.push({ tool, target, ok: true, detail: tout.result || '' });
+              showToast(`>_ ${tool}: ${target || 'ok'}`);
+            } else {
+              const errMsgStr = tout.error || tout.result || `HTTP ${tr.status}`;
+              assistantMsg.actions.push({ tool, target, ok: false, detail: errMsgStr });
+              showError(`AGENT ${tool.toUpperCase()} ERROR`, errMsgStr);
+            }
+          } catch (err) {
+            assistantMsg.actions.push({ tool, target, ok: false, detail: String(err) });
+            showError(`AGENT ${tool.toUpperCase()} ERROR`, String(err));
+          }
+          saveChats();
+          renderMessages();
+        }
+
+        async function scanAndExecuteAgentActions(isFinal = false) {
+          if (!agentMode || !assistantMsg.text) return;
+
+          // 1) Explicit <tool>{...}</tool> tags
+          const toolRegex = /<tool>\s*([\s\S]*?)\s*<\/tool>/g;
+          let tm;
+          let foundExplicit = false;
+          while ((tm = toolRegex.exec(assistantMsg.text)) !== null) {
+            foundExplicit = true;
+            const key = 'tool:' + tm[0];
+            if (executedKeys.has(key)) continue;
+            try {
+              const call = JSON.parse(tm[1]);
+              if (call && call.tool) {
+                await runToolCall(call.tool, call.args || {}, key);
+              }
+            } catch (err) {
+              if (isFinal) {
+                executedKeys.add(key);
+                assistantMsg.actions.push({ tool: 'parse', target: 'tool', ok: false, detail: err.message });
+                showError('AGENT TOOL PARSE ERROR', err.message);
+                renderMessages();
+              }
+            }
+          }
+
+          if (foundExplicit || assistantMsg.text.includes('<tool>')) return;
+
+          // 2) Completed fenced code blocks — runs LIVE as each closing ``` arrives!
+          const fenceRegex = /```([^\n`]*)\n([\s\S]*?)```/g;
+          let fm;
+          let idx = 0;
+          const wantsWrite = /\b(write|create|make|save|generate|build)\b/i.test(text);
+          while ((fm = fenceRegex.exec(assistantMsg.text)) !== null) {
+            const fenceIdx = idx++;
+            const info = (fm[1] || '').trim();
+            const code = fm[2];
+            const key = `block:${fenceIdx}:${info}`;
+            if (executedKeys.has(key)) continue;
+
+            // Strategy A: filename on opening fence line (e.g. ```html index.html or ```css:styles.css)
+            let fname = (info.match(fnameRe) || [])[1] || '';
+
+            // Strategy B: filename comment on first line of code (<!-- index.html -->, /* styles.css */, // app.js, # app.py)
+            if (!fname) {
+              const firstLine = (code.split('\n')[0] || '').trim();
+              if (/^(<!--|\/\*|\/\/|#)/.test(firstLine)) {
+                fname = (firstLine.match(fnameRe) || [])[1] || '';
+              }
+            }
+
+            // Strategy C: filename in the 2 non-empty lines immediately before this fence
+            if (!fname) {
+              const before = assistantMsg.text.slice(0, fm.index).trimEnd();
+              const prevLines = before.split('\n').filter((l) => l.trim()).slice(-2).reverse();
+              for (const ln of prevLines) {
+                const m = ln.match(fnameRe);
+                if (m && m[1]) {
+                  fname = m[1];
+                  break;
+                }
+              }
+            }
+
+            // Strategy D: language fallback when user explicitly asked to create/write files
+            if (!fname && wantsWrite) {
+              const lang = (info.split(/\s+/)[0] || '').toLowerCase();
+              const fallbackMap = {
+                html: 'index.html', htm: 'index.html',
+                css: 'styles.css',
+                js: 'script.js', javascript: 'script.js',
+                py: 'main.py', python: 'main.py',
+              };
+              if (fallbackMap[lang]) fname = fallbackMap[lang];
+            }
+
+            if (fname) {
+              await runToolCall('write_file', { path: fname, content: code }, key);
+            }
+          }
+        }
+
+        let lastFenceCount = 0;
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -2646,11 +3617,16 @@
             if (!payload || payload === '[DONE]') continue;
             try {
               const json = JSON.parse(payload);
+              const rDelta = json.choices?.[0]?.delta?.reasoning_content || '';
+              if (rDelta) {
+                assistantMsg.reasoning = (assistantMsg.reasoning || '') + rDelta;
+                renderMessages();
+              }
               const delta = json.choices?.[0]?.delta?.content || '';
               if (delta) {
                 assistantMsg.text += delta;
                 const lastRow = messagesEl.lastElementChild;
-                const contentEl = lastRow?.querySelector('.bubble > div:last-child');
+                const contentEl = lastRow?.querySelector('.msg-content');
                 if (lastRow && contentEl) {
                   lastRow.classList.add('streaming');
                   contentEl.innerHTML = renderMarkdown(assistantMsg.text, true);
@@ -2658,9 +3634,20 @@
                 } else {
                   renderMessages();
                 }
+                if (agentMode) {
+                  const fc = (assistantMsg.text.match(/```/g) || []).length;
+                  if ((fc >= 2 && fc % 2 === 0 && fc > lastFenceCount) || assistantMsg.text.includes('</tool>')) {
+                    lastFenceCount = fc;
+                    scanAndExecuteAgentActions(false);
+                  }
+                }
               }
             } catch (_) { }
           }
+        }
+
+        if (agentMode && assistantMsg.text) {
+          await scanAndExecuteAgentActions(true);
         }
       } catch (e) {
         if (e && e.name === 'AbortError') {
@@ -2672,6 +3659,12 @@
           }
         }
       } finally {
+        const elapsed = Math.max(0.1, (Date.now() - genStartMs) / 1000);
+        if (assistantMsg.text) {
+          assistantMsg.elapsedSec = elapsed.toFixed(1);
+          const estTokens = Math.max(1, Math.round(assistantMsg.text.length / 4));
+          assistantMsg.tokPerSec = Math.round(estTokens / elapsed);
+        }
         activeAbort = null;
         isStreaming = false;
         const specsCard = $('specsCard');
@@ -2814,11 +3807,13 @@
         const iRows = (d.docker.images || []).map((im) => {
           const fullRef = `${im.repo}:${im.tag}`;
           const isReq = fullRef === 'ghcr.io/ggml-org/llama.cpp:server-cuda';
+          const shortRef = fullRef.length > 42 ? fullRef.slice(0, 40) + '…' : fullRef;
           return `<tr>
-          <td><b>${hwEsc(fullRef)}</b> ${isReq ? '<span class="hw-pill running">REQUIRED</span>' : ''}</td>
+          <td title="${hwEsc(fullRef)}"><b>${hwEsc(shortRef)}</b> ${isReq ? '<span class="hw-pill running">REQUIRED</span>' : ''}</td>
           <td>${hwEsc(im.id)}</td>
           <td>${hwEsc(im.size)}</td>
           <td>${hwEsc(im.created)}</td>
+          <td style="text-align:right;">${isReq ? '<span class="hw-pill">LOCKED</span>' : `<button type="button" class="btn btn-coral" data-dact="rmi" data-dtgt="${hwEsc(im.id)}" style="padding:2px 7px;font-size:8.5px;">RM</button>`}</td>
         </tr>`;
         }).join('');
 
@@ -2877,7 +3872,7 @@
               <span>DOCKER IMAGES</span>
               <span>${(d.docker.images || []).length} total</span>
             </div>
-            ${dockerErr || (iRows ? `<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th>REPOSITORY:TAG</th><th>ID</th><th>SIZE</th><th>CREATED</th></tr></thead><tbody>${iRows}</tbody></table></div>` : `<div class="hw-empty">No images found.</div>`)}
+            ${dockerErr || (iRows ? `<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th>REPOSITORY:TAG</th><th>ID</th><th>SIZE</th><th>CREATED</th><th style="text-align:right;">ACTION</th></tr></thead><tbody>${iRows}</tbody></table></div>` : `<div class="hw-empty">No images found.</div>`)}
           </div>
         `;
       } catch (e) {
@@ -2980,6 +3975,147 @@
       reader.readAsText(file);
       e.target.value = '';
     };
+
+    // Theme switcher + CRT scanlines + chat search + lightbox
+    const savedTheme = localStorage.getItem('pixelchat_theme') || 'cream';
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('pixelchat_theme', theme);
+      document.querySelectorAll('.theme-btn[data-theme]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-theme') === theme);
+      });
+    }
+    applyTheme(savedTheme);
+    document.querySelectorAll('.theme-btn[data-theme]').forEach((b) => {
+      b.onclick = () => applyTheme(b.getAttribute('data-theme'));
+    });
+    const thinkBtn = $('thinkToggleBtn');
+    if (localStorage.getItem('pixelchat_thinking') === '1') {
+      thinkBtn.classList.add('active');
+      thinkBtn.textContent = 'ON';
+    }
+    thinkBtn.onclick = () => {
+      const on = localStorage.getItem('pixelchat_thinking') !== '1';
+      localStorage.setItem('pixelchat_thinking', on ? '1' : '0');
+      thinkBtn.classList.toggle('active', on);
+      thinkBtn.textContent = on ? 'ON' : 'OFF';
+    };
+
+    const scanBtn = $('scanToggleBtn');
+    const setBackdrop = $('setBackdrop');
+    const settingsBtn = $('settingsBtn');
+    const setCloseBtn = $('setCloseBtn');
+
+    function openSetModal() {
+      setBackdrop.classList.remove('closing');
+      setBackdrop.classList.add('open', 'hw-anim-in');
+      setTimeout(() => setBackdrop.classList.remove('hw-anim-in'), 480);
+    }
+    function closeSetModal() {
+      setBackdrop.classList.remove('hw-anim-in');
+      setBackdrop.classList.add('closing');
+      setTimeout(() => setBackdrop.classList.remove('open', 'closing'), 180);
+    }
+    settingsBtn.onclick = openSetModal;
+    setCloseBtn.onclick = closeSetModal;
+    setBackdrop.onclick = (e) => { if (e.target === setBackdrop) closeSetModal(); };
+    $('setSidebarBtn').onclick = () => setCollapsed(!appEl.classList.contains('collapsed'));
+
+    if (localStorage.getItem('pixelchat_scanlines') === '1') {
+      document.body.classList.add('scanlines');
+      scanBtn.classList.add('active');
+      scanBtn.textContent = 'ON';
+    }
+    scanBtn.onclick = () => {
+      const on = document.body.classList.toggle('scanlines');
+      scanBtn.classList.toggle('active', on);
+      scanBtn.textContent = on ? 'ON' : 'OFF';
+      localStorage.setItem('pixelchat_scanlines', on ? '1' : '0');
+    };
+    // Generation defaults (System Prompt & Temperature)
+    const setSysPrompt = $('setSysPrompt');
+    const setTemp = $('setTemp');
+    const setTempVal = $('setTempVal');
+    if (setSysPrompt) {
+      setSysPrompt.value = localStorage.getItem('pixelchat_sys_prompt') || '';
+      setSysPrompt.oninput = () => localStorage.setItem('pixelchat_sys_prompt', setSysPrompt.value);
+    }
+    if (setTemp && setTempVal) {
+      const savedT = localStorage.getItem('pixelchat_temp') || '0.35';
+      setTemp.value = savedT;
+      setTempVal.textContent = savedT;
+      setTemp.oninput = () => {
+        setTempVal.textContent = setTemp.value;
+        localStorage.setItem('pixelchat_temp', setTemp.value);
+      };
+    }
+
+    // Keyboard shortcuts: Esc closes modals or stops generation; Ctrl+N new chat
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (hwBackdrop.classList.contains('open')) closeHwModal();
+        else if (setBackdrop.classList.contains('open')) closeSetModal();
+        else if ($('imgLightbox').classList.contains('open')) $('imgLightbox').classList.remove('open');
+        else if (isStreaming && activeAbort) activeAbort.abort();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        createChat();
+      }
+    });
+
+    // Agent Mode toggle & workspace bar
+    let agentMode = localStorage.getItem('pixelchat_agent_mode') === '1';
+    const modeChatBtn = $('modeChatBtn');
+    const modeAgentBtn = $('modeAgentBtn');
+    const agentBar = $('agentBar');
+    const agentWorkspace = $('agentWorkspace');
+    agentWorkspace.value = localStorage.getItem('pixelchat_workspace') || '';
+    agentWorkspace.oninput = () => localStorage.setItem('pixelchat_workspace', agentWorkspace.value);
+
+    function syncAgentMode() {
+      document.body.classList.toggle('agent-active', agentMode);
+      modeChatBtn.classList.toggle('active', !agentMode);
+      modeAgentBtn.classList.toggle('active', agentMode);
+      modeAgentBtn.classList.toggle('agent', agentMode);
+      const brandLabel = document.querySelector('.brand-left span');
+      const brandIcon = document.querySelector('.brand-icon');
+      if (brandLabel) brandLabel.textContent = agentMode ? 'PixelAgent' : 'PixelChat';
+      if (brandIcon) brandIcon.textContent = agentMode ? '>_' : '★';
+      localStorage.setItem('pixelchat_agent_mode', agentMode ? '1' : '0');
+      syncComposerState();
+      const chat = getCurrentChat();
+      if (!chat || chat.messages.length === 0) renderMessages();
+    }
+    function triggerAgentSweep() {
+      const el = document.createElement('div');
+      el.className = 'agent-sweep';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+    modeChatBtn.onclick = () => {
+      if (!agentMode) return;
+      agentMode = false;
+      syncAgentMode();
+    };
+    modeAgentBtn.onclick = () => {
+      if (agentMode) return;
+      agentMode = true;
+      triggerAgentSweep();
+      syncAgentMode();
+    };
+    syncAgentMode();
+
+    // Global error safety net: surface unexpected runtime/fetch errors in the status bar
+    window.addEventListener('unhandledrejection', (e) => {
+      const msg = e.reason ? String(e.reason) : 'Unhandled promise rejection';
+      if (!msg.includes('AbortError')) showError('ERROR', msg);
+    });
+    window.addEventListener('error', (e) => {
+      if (e.message) showError('UI ERROR', e.message);
+    });
+
+    $('chatSearchInput').addEventListener('input', renderChatList);
+    $('imgLightbox').onclick = () => $('imgLightbox').classList.remove('open');
 
     syncComposerState();
     renderChatList();

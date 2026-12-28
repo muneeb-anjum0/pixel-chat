@@ -1,0 +1,8 @@
+torch
+transformers
+safetensors
+accelerate
+# Optional: 4-bit quantization for large .safetensors models on CUDA
+# bitsandbytes
+# Optional: vision/multimodal .safetensors models (e.g. gemma-3-4b-it)
+# pillow
